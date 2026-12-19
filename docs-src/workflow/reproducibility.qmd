@@ -5,7 +5,7 @@ number-depth: 0
 toc-depth: 1
 ---
 
-This page describes how to regenerate the simulated sufficient statistics, estimates, and figures used in the running example.
+This page describes how to reproduce the simulations, estimates, figures and Wald test results for the running example.
 
 ::: {.meta}
 The repository is available at [github.com/markolalovic/composite-birth-death](https://github.com/markolalovic/composite-birth-death).
@@ -21,23 +21,23 @@ install.packages("dplyr")
 
 The scripts also use the base package `parallel`. Plotting uses base R graphics only.
 
-The workflow for reproducing Figures 3-8 is:
+The workflow for Figures 3–8 and the size and power study has three steps.
 
 1. simulate surviving trajectories and save sufficient statistics in `data/simulated/`
-2. calculate estimates from these statistics and save CSV files in `data/`
+2. compute the estimates and Wald test results and save them as CSV files in `data/`
 3. generate figures from CSV files and save them in PDF in `figures/`
 
-The repository includes precomputed sufficient statistics in `data/simulated/`. To regenerate them, run:
+Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at $b_1=1.45$ for the [size and power study](#figure-8-boundary-test). Skip this step if the required files are already in `data/simulated/`.
+
 ```bash
 Rscript scripts/precompute_surviving_stats.R
 ```
 
-To rerun the full workflow: regenerating simulated data, recalculating estimates, and recreating the figures, you can run shell script:
+To run the full workflow, including simulation, estimation, testing and plotting, use the shell script.
+
 ```bash
 ./reproduce_figures.sh
 ```
-
-How to reproduce individual figures is described below.
 
 
 # Figure 3: surviving trajectory
@@ -184,45 +184,42 @@ figures/comparison_estimator_means_b.pdf
 ```
 
 
-# Figure 8: boundary test
-Figure 8 uses $1000$ trajectories generated under the null hypothesis $H_0:b_2=0$, conditioned to survive up to time $T=1000$.
+# Figure 8 and the size and power study {#figure-8-boundary-test}
 
-The null parameter vector is
-$$
-b_1=2.875, \qquad b_2=0, \qquad \mu=1.
-$$
+The [one-sided Wald test](../index.qmd#one-sided-wald-test) rejects $H_0:b_2=0$ in favour of $H_1:b_2>0$ when $p_{2,T}<0.05$. Each setting uses $M=1000$ independent trajectories of the original SIS process with $N=100$, $X_0=10$ and $\mu=1$, conditioned on survival up to $T=1000$.
 
-Required sufficient statistics:
-```text
-data/simulated/stats_null_T1000_M1000.rds
-```
+The test script reuses the original null dataset at $b_1=2.875$ supplied with the repository. The other four datasets come from `scripts/precompute_surviving_stats.R`.
 
-Compute the boundary-test statistics:
+| $b_1$ | $b_2$ | Estimate | Required file in `data/simulated/` |
+| ---: | ---: | --- | --- |
+| 2.875 | 0 | Size | `stats_null_T1000_M1000.rds` |
+| 1.45 | 0 | Size | `stats_test_b1_1.45_b2_0.00_T1000_M1000.rds` |
+| 1.45 | 0.2 | Power | `stats_test_b1_1.45_b2_0.20_T1000_M1000.rds` |
+| 1.45 | 0.4 | Power | `stats_test_b1_1.45_b2_0.40_T1000_M1000.rds` |
+| 1.45 | 0.6 | Power | `stats_test_b1_1.45_b2_0.60_T1000_M1000.rds` |
+
+Run the test for all five settings with a single command.
+
 ```bash
 Rscript scripts/boundary_test_MLE_parallel.R
 ```
 
-Output:
+For each trajectory, the script fits the unmarked $Q$-process model and evaluates the Fisher information per unit time at the MLE. It records the estimates, the plug-in standard error `se_b2`, the Wald statistic `Z_b2`, the one-sided $p$-value `p_b2` and the rejection indicator `reject` in the corresponding file.
+
 ```text
 data/boundary_test_MLE.csv
+data/test_b1_1.45_b2_0.00.csv
+data/test_b1_1.45_b2_0.20.csv
+data/test_b1_1.45_b2_0.40.csv
+data/test_b1_1.45_b2_0.60.csv
 ```
 
-Output file contains the unconstrained conditional MLE, the Fisher-information-based standard error for `b2`, and the standardized statistic `Z_b2`.
+The file `data/wald_summary.csv` contains one row per setting. The rejection frequency $\widehat r$ (`rate`) is the number of rejections (`rejections`) divided by $M$. It estimates size at each null point and power at each alternative, as indicated by `measure`. Its Monte Carlo standard error (`mcse`) is $\sqrt{\widehat r(1-\widehat r)/M}$. The column `survival_hat` gives the number of retained trajectories divided by the total number simulated.
 
-Plot:
+## Reproducing Figure 8
+
+Figure 8 shows the empirical null distribution of `Z_b2` at $(b_1,b_2,\mu)=(2.875,0,1)$. The plotting script reads `data/boundary_test_MLE.csv` and writes `figures/boundary_testing.pdf`.
+
 ```bash
 Rscript scripts/fig08_plot_boundary_testing.R
 ```
-
-Output:
-```text
-figures/boundary_testing.pdf
-```
-
-The plotted statistic is
-$$
-Z_{2,T} = \frac{\widehat b_2}{\widehat{\mathrm{se}}(\widehat b_2)}.
-$$
-
-
-

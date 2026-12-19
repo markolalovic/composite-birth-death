@@ -14,7 +14,6 @@ Resources:
 
 - [Documentation of functions and reproducibility workflow](https://markolalovic.github.io/composite-birth-death/)
 - [arXiv](https://arxiv.org/abs/2604.20422)
-- [pdf](https://arxiv.org/pdf/2604.20422)
 - [Slides](https://zenodo.org/records/20689342)
 
 

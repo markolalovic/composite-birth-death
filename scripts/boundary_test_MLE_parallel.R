@@ -33,102 +33,119 @@ source("R/pf.R")
 source("R/mle.R")
 source("R/fisher.R")
 
-
-obj <- readRDS("data/simulated/stats_null_T1000_M1000.rds")
-
-N <- obj$N
-M <- obj$M
-stats_list <- obj$stats
-
 alpha <- 0.05
-z_crit <- qnorm(1 - alpha)
+# z_crit <- qnorm(1 - alpha) # NOTE: not needed
 
 init <- c(b1 = 2.5, b2 = 0.2, mu = 0.9)
 
 ncores <- detectCores()
-cat("Using", ncores, "cores for M =", M, "replicates\n")
 
+# cat("Using", ncores, "cores for M =", M, "replicates\n")
 
 run_one <- function(m) {
   stats <- stats_list[[m]]
 
-  # unconstrained conditional MLE
+  # Q-process MLE
   fit <- fit_mle_complete(stats, N, init = init)
+  par_hat <- fit$par_hat
 
-  V_obj <- vcov_mle_complete(fit$par_hat, stats, N)
+  # Fisher information per unit time
+  I_hat <- compute_fisher_complete(par_hat, N)
+  U <- tryCatch(chol(I_hat), error = function(e) NULL)
 
-  if (is.null(V_obj)) {
-    return(c(
-      b1_hat = unname(fit$par_hat["b1"]),
-      b2_hat = unname(fit$par_hat["b2"]),
-      mu_hat = unname(fit$par_hat["mu"]),
-      se_b2 = NA_real_,
-      Z_b2 = NA_real_,
-      W_iT = NA_real_,
-      reject = NA_real_,
-      convergence = fit$convergence
-    ))
+  # One-sided Wald test
+  if (is.null(U)) {
+    se_b2 <- NA_real_
+    Z_b2 <- 0
+    p_b2 <- 1
+  } else {
+    T_obs <- sum(stats$T_k)
+
+    se_b2 <- sqrt(chol2inv(U)[2, 2] / T_obs)
+    Z_b2 <- par_hat[["b2"]] / se_b2
+    p_b2 <- pnorm(Z_b2, lower.tail = FALSE)
   }
 
-  Sigma_hat <- V_obj$vcov
-
-  se_b2 <- sqrt(Sigma_hat["b2", "b2"])
-  Z_b2 <- fit$par_hat["b2"] / se_b2
-
-  W_iT <- max(0, Z_b2)^2
-  reject <- Z_b2 > z_crit
-
   c(
-    b1_hat = unname(fit$par_hat["b1"]),
-    b2_hat = unname(fit$par_hat["b2"]),
-    mu_hat = unname(fit$par_hat["mu"]),
-    se_b2 = unname(se_b2),
-    Z_b2 = unname(Z_b2),
-    W_iT = unname(W_iT),
-    reject = as.numeric(reject),
+    b1_hat = par_hat[["b1"]],
+    b2_hat = par_hat[["b2"]],
+    mu_hat = par_hat[["mu"]],
+    se_b2 = se_b2,
+    Z_b2 = Z_b2,
+    p_b2 = p_b2,
+    reject = as.numeric(p_b2 < alpha),
     convergence = fit$convergence
   )
 }
 
-
-cat("Starting parallel computation...\n")
-t0 <- proc.time()
-
-results_list <- mclapply(1:M, run_one, mc.cores = ncores)
-
-elapsed <- (proc.time() - t0)["elapsed"]
-cat("Done in", round(elapsed, 1), "seconds\n")
-
-
-results_mat <- do.call(rbind, results_list)
-
-results <- data.frame(
-  replicate = 1:M,
-  b1_hat = results_mat[, "b1_hat"],
-  b2_hat = results_mat[, "b2_hat"],
-  mu_hat = results_mat[, "mu_hat"],
-  se_b2 = results_mat[, "se_b2"],
-  Z_b2 = results_mat[, "Z_b2"],
-  W_iT = results_mat[, "W_iT"],
-  reject = as.logical(results_mat[, "reject"]),
-  convergence = as.integer(results_mat[, "convergence"]),
-  n_tries = obj$n_tries
+# Parameter settings for empirical size and power
+tags <- c(
+  "null",
+  sprintf("test_b1_1.45_b2_%.2f", c(0, 0.2, 0.4, 0.6))
 )
 
-write.csv(
-  results,
-  file = "data/boundary_test_MLE.csv",
-  row.names = FALSE
-)
+rows <- list()
 
-emp_reject_rate <- mean(results$reject, na.rm = TRUE)
+for (tag in tags) {
 
-cat("\nTrue parameters under H0:\n")
-print(obj$theta)
+  # Load sufficient statistics
+  file <- sprintf("data/simulated/stats_%s_T1000_M1000.rds", tag)
+  obj <- readRDS(file)
 
-cat("\nMean of Z_b2:", mean(results$Z_b2, na.rm = TRUE), "\n")
-cat("SD of Z_b2:  ", sd(results$Z_b2, na.rm = TRUE), "\n")
-cat("Proportion with Z_b2 < 0:", mean(results$Z_b2 < 0, na.rm = TRUE), "\n")
-cat("Empirical rejection rate at alpha =", alpha, ":", emp_reject_rate, "\n")
-cat("Optim convergence code 0:", sum(results$convergence == 0), "out of", M, "\n")
-cat("Average tries for a survivor:", mean(results$n_tries), "\n")
+  N <- obj$N
+  M <- obj$M
+  stats_list <- obj$stats
+
+  b1 <- obj$theta[["b1"]]
+  b2 <- obj$theta[["b2"]]
+
+  cat("\nProcessing", file, "\n")
+
+  # Compute the Wald test for each surviving trajectory
+  t0 <- proc.time()
+
+  fits <- mclapply(seq_len(M), run_one, mc.cores = ncores)
+
+  elapsed <- (proc.time() - t0)["elapsed"]
+  cat("Done in", round(elapsed, 1), "seconds\n")
+
+  results <- data.frame(
+    replicate = seq_len(M),
+    do.call(rbind, fits),
+    n_tries = obj$n_tries
+  )
+
+  results$reject <- as.logical(results$reject)
+
+  # Save individual results
+  outfile <- if (tag == "null") {
+    "data/boundary_test_MLE.csv"
+  } else {
+    paste0("data/", tag, ".csv")
+  }
+
+  write.csv(results, outfile, row.names = FALSE)
+
+  # Empirical rejection frequency and Monte Carlo standard error
+  stopifnot(all(results$convergence == 0))
+
+  rate <- mean(results$reject)
+
+  rows[[tag]] <- data.frame(
+    b1 = b1,
+    b2 = b2,
+    M = M,
+    survival_hat = 1 / mean(obj$n_tries),
+    measure = if (b2 == 0) "size" else "power",
+    rejections = sum(results$reject),
+    rate = rate,
+    mcse = sqrt(rate * (1 - rate) / M)
+  )
+}
+
+# Summary of empirical size and power
+tab <- do.call(rbind, rows)
+
+print(tab, row.names = FALSE, digits = 4)
+
+write.csv(tab, "data/wald_summary.csv", row.names = FALSE)

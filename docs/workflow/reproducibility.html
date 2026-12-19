@@ -183,7 +183,7 @@ window.Quarto = {
   <li><a href="#figure-4-unconditional-mles" id="toc-figure-4-unconditional-mles" class="nav-link" data-scroll-target="#figure-4-unconditional-mles">Figure 4: unconditional MLEs</a></li>
   <li><a href="#figures-5-and-6-conditional-mles" id="toc-figures-5-and-6-conditional-mles" class="nav-link" data-scroll-target="#figures-5-and-6-conditional-mles">Figures 5 and 6: conditional MLEs</a></li>
   <li><a href="#figure-7-estimator-comparison" id="toc-figure-7-estimator-comparison" class="nav-link" data-scroll-target="#figure-7-estimator-comparison">Figure 7: estimator comparison</a></li>
-  <li><a href="#figure-8-boundary-test" id="toc-figure-8-boundary-test" class="nav-link" data-scroll-target="#figure-8-boundary-test">Figure 8: boundary test</a></li>
+  <li><a href="#figure-8-boundary-test" id="toc-figure-8-boundary-test" class="nav-link" data-scroll-target="#figure-8-boundary-test">Figure 8 and the size and power study</a></li>
   </ul>
 </nav>
 </nav>
@@ -213,7 +213,7 @@ window.Quarto = {
 </header>
 
 
-<p>This page describes how to regenerate the simulated sufficient statistics, estimates, and figures used in the running example.</p>
+<p>This page describes how to reproduce the simulations, estimates, figures and Wald test results for the running example.</p>
 <div class="meta">
 <p>The repository is available at <a href="https://github.com/markolalovic/composite-birth-death">github.com/markolalovic/composite-birth-death</a>.</p>
 </div>
@@ -222,17 +222,16 @@ window.Quarto = {
 <p>R version 4.5.2 was used. The only non-base package required is <code>dplyr</code> (version 1.2.1 was used):</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The scripts also use the base package <code>parallel</code>. Plotting uses base R graphics only.</p>
-<p>The workflow for reproducing Figures 3-8 is:</p>
+<p>The workflow for Figures 3–8 and the size and power study has three steps.</p>
 <ol type="1">
 <li>simulate surviving trajectories and save sufficient statistics in <code>data/simulated/</code></li>
-<li>calculate estimates from these statistics and save CSV files in <code>data/</code></li>
+<li>compute the estimates and Wald test results and save them as CSV files in <code>data/</code></li>
 <li>generate figures from CSV files and save them in PDF in <code>figures/</code></li>
 </ol>
-<p>The repository includes precomputed sufficient statistics in <code>data/simulated/</code>. To regenerate them, run:</p>
+<p>Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at <span class="math inline">\(b_1=1.45\)</span> for the <a href="#figure-8-boundary-test">size and power study</a>. Skip this step if the required files are already in <code>data/simulated/</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/precompute_surviving_stats.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>To rerun the full workflow: regenerating simulated data, recalculating estimates, and recreating the figures, you can run shell script:</p>
+<p>To run the full workflow, including simulation, estimation, testing and plotting, use the shell script.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./reproduce_figures.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>How to reproduce individual figures is described below.</p>
 </section>
 <section id="figure-3-surviving-trajectory" class="level1">
 <h1>Figure 3: surviving trajectory</h1>
@@ -319,27 +318,67 @@ b1_qmle, b2_qmle, mu_qmle</code></pre>
 figures/comparison_estimator_means_b.pdf</code></pre>
 </section>
 <section id="figure-8-boundary-test" class="level1">
-<h1>Figure 8: boundary test</h1>
-<p>Figure 8 uses <span class="math inline">\(1000\)</span> trajectories generated under the null hypothesis <span class="math inline">\(H_0:b_2=0\)</span>, conditioned to survive up to time <span class="math inline">\(T=1000\)</span>.</p>
-<p>The null parameter vector is <span class="math display">\[
-b_1=2.875, \qquad b_2=0, \qquad \mu=1.
-\]</span></p>
-<p>Required sufficient statistics:</p>
-<pre class="text"><code>data/simulated/stats_null_T1000_M1000.rds</code></pre>
-<p>Compute the boundary-test statistics:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/boundary_test_MLE_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Output:</p>
-<pre class="text"><code>data/boundary_test_MLE.csv</code></pre>
-<p>Output file contains the unconstrained conditional MLE, the Fisher-information-based standard error for <code>b2</code>, and the standardized statistic <code>Z_b2</code>.</p>
-<p>Plot:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig08_plot_boundary_testing.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Output:</p>
-<pre class="text"><code>figures/boundary_testing.pdf</code></pre>
-<p>The plotted statistic is <span class="math display">\[
-Z_{2,T} = \frac{\widehat b_2}{\widehat{\mathrm{se}}(\widehat b_2)}.
-\]</span></p>
+<h1>Figure 8 and the size and power study</h1>
+<p>The <a href="../index.html#one-sided-wald-test">one-sided Wald test</a> rejects <span class="math inline">\(H_0:b_2=0\)</span> in favour of <span class="math inline">\(H_1:b_2&gt;0\)</span> when <span class="math inline">\(p_{2,T}&lt;0.05\)</span>. Each setting uses <span class="math inline">\(M=1000\)</span> independent trajectories of the original SIS process with <span class="math inline">\(N=100\)</span>, <span class="math inline">\(X_0=10\)</span> and <span class="math inline">\(\mu=1\)</span>, conditioned on survival up to <span class="math inline">\(T=1000\)</span>.</p>
+<p>The test script reuses the original null dataset at <span class="math inline">\(b_1=2.875\)</span> supplied with the repository. The other four datasets come from <code>scripts/precompute_surviving_stats.R</code>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(b_1\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(b_2\)</span></th>
+<th>Estimate</th>
+<th>Required file in <code>data/simulated/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2.875</td>
+<td style="text-align: right;">0</td>
+<td>Size</td>
+<td><code>stats_null_T1000_M1000.rds</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">0</td>
+<td>Size</td>
+<td><code>stats_test_b1_1.45_b2_0.00_T1000_M1000.rds</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">0.2</td>
+<td>Power</td>
+<td><code>stats_test_b1_1.45_b2_0.20_T1000_M1000.rds</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">0.4</td>
+<td>Power</td>
+<td><code>stats_test_b1_1.45_b2_0.40_T1000_M1000.rds</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">0.6</td>
+<td>Power</td>
+<td><code>stats_test_b1_1.45_b2_0.60_T1000_M1000.rds</code></td>
+</tr>
+</tbody>
+</table>
+<p>Run the test for all five settings with a single command.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/boundary_test_MLE_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For each trajectory, the script fits the unmarked <span class="math inline">\(Q\)</span>-process model and evaluates the Fisher information per unit time at the MLE. It records the estimates, the plug-in standard error <code>se_b2</code>, the Wald statistic <code>Z_b2</code>, the one-sided <span class="math inline">\(p\)</span>-value <code>p_b2</code> and the rejection indicator <code>reject</code> in the corresponding file.</p>
+<pre class="text"><code>data/boundary_test_MLE.csv
+data/test_b1_1.45_b2_0.00.csv
+data/test_b1_1.45_b2_0.20.csv
+data/test_b1_1.45_b2_0.40.csv
+data/test_b1_1.45_b2_0.60.csv</code></pre>
+<p>The file <code>data/wald_summary.csv</code> contains one row per setting. The rejection frequency <span class="math inline">\(\widehat r\)</span> (<code>rate</code>) is the number of rejections (<code>rejections</code>) divided by <span class="math inline">\(M\)</span>. It estimates size at each null point and power at each alternative, as indicated by <code>measure</code>. Its Monte Carlo standard error (<code>mcse</code>) is <span class="math inline">\(\sqrt{\widehat r(1-\widehat r)/M}\)</span>. The column <code>survival_hat</code> gives the number of retained trajectories divided by the total number simulated.</p>
+<section id="reproducing-figure-8" class="level2">
+<h2 class="anchored" data-anchor-id="reproducing-figure-8">Reproducing Figure 8</h2>
+<p>Figure 8 shows the empirical null distribution of <code>Z_b2</code> at <span class="math inline">\((b_1,b_2,\mu)=(2.875,0,1)\)</span>. The plotting script reads <code>data/boundary_test_MLE.csv</code> and writes <code>figures/boundary_testing.pdf</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig08_plot_boundary_testing.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

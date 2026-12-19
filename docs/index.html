@@ -183,13 +183,13 @@ window.Quarto = {
   <li><a href="#model-rates" id="toc-model-rates" class="nav-link" data-scroll-target="#model-rates"><span class="header-section-number">3</span> Model rates</a></li>
   <li><a href="#simulation" id="toc-simulation" class="nav-link" data-scroll-target="#simulation"><span class="header-section-number">4</span> Simulation</a></li>
   <li><a href="#path-statistics" id="toc-path-statistics" class="nav-link" data-scroll-target="#path-statistics"><span class="header-section-number">5</span> Path statistics</a></li>
-  <li><a href="#q-process-objects" id="toc-q-process-objects" class="nav-link" data-scroll-target="#q-process-objects"><span class="header-section-number">6</span> Q-process objects</a></li>
+  <li><a href="#q-process-objects" id="toc-q-process-objects" class="nav-link" data-scroll-target="#q-process-objects"><span class="header-section-number">6</span> <span class="math inline">\(Q\)</span>-process objects</a></li>
   <li><a href="#unmarked-unconditional-mle" id="toc-unmarked-unconditional-mle" class="nav-link" data-scroll-target="#unmarked-unconditional-mle"><span class="header-section-number">7</span> Unmarked unconditional MLE</a></li>
   <li><a href="#marked-unconditional-mle" id="toc-marked-unconditional-mle" class="nav-link" data-scroll-target="#marked-unconditional-mle"><span class="header-section-number">8</span> Marked unconditional MLE</a></li>
-  <li><a href="#conditional-mle-for-unmarked-births" id="toc-conditional-mle-for-unmarked-births" class="nav-link" data-scroll-target="#conditional-mle-for-unmarked-births"><span class="header-section-number">9</span> Conditional MLE for unmarked births</a></li>
-  <li><a href="#conditional-mle-for-marked-births" id="toc-conditional-mle-for-marked-births" class="nav-link" data-scroll-target="#conditional-mle-for-marked-births"><span class="header-section-number">10</span> Conditional MLE for marked births</a></li>
+  <li><a href="#conditional-mle-for-unmarked-births" id="toc-conditional-mle-for-unmarked-births" class="nav-link" data-scroll-target="#conditional-mle-for-unmarked-births"><span class="header-section-number">9</span> <span class="math inline">\(Q\)</span>-process MLE for unmarked births</a></li>
+  <li><a href="#conditional-mle-for-marked-births" id="toc-conditional-mle-for-marked-births" class="nav-link" data-scroll-target="#conditional-mle-for-marked-births"><span class="header-section-number">10</span> <span class="math inline">\(Q\)</span>-process MLE for marked births</a></li>
   <li><a href="#qmle-for-unmarked-births" id="toc-qmle-for-unmarked-births" class="nav-link" data-scroll-target="#qmle-for-unmarked-births"><span class="header-section-number">11</span> QMLE for unmarked births</a></li>
-  <li><a href="#fisher-information-and-covariance" id="toc-fisher-information-and-covariance" class="nav-link" data-scroll-target="#fisher-information-and-covariance"><span class="header-section-number">12</span> Fisher information and covariance:</a></li>
+  <li><a href="#fisher-information-and-covariance" id="toc-fisher-information-and-covariance" class="nav-link" data-scroll-target="#fisher-information-and-covariance"><span class="header-section-number">12</span> Fisher information and covariance</a></li>
   <li><a href="#q-em-and-working-score-algorithms" id="toc-q-em-and-working-score-algorithms" class="nav-link" data-scroll-target="#q-em-and-working-score-algorithms"><span class="header-section-number">13</span> Q-EM and working-score algorithms</a></li>
   </ul>
 </nav>
@@ -220,118 +220,104 @@ window.Quarto = {
 </header>
 
 
-<p>This page documents the R source files used for simulations, estimators, covariance calculations, and fixed-point algorithms.</p>
+<p>This page documents the R functions for simulating a simplicial SIS process, estimating transmission and recovery rates, and testing for triadic transmission.</p>
 <div class="meta">
 <p>The repository is available at <a href="https://github.com/markolalovic/composite-birth-death">github.com/markolalovic/composite-birth-death</a>.</p>
 </div>
-<p>The reproducibility workflow (which script generates which data file and figure) is documented separately in <a href="./workflow/reproducibility.html">Reproducibility</a>.</p>
+<p>See <a href="./workflow/reproducibility.html">Reproducibility</a> for the scripts that generate the data and figures.</p>
 <section id="overview" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Overview</h1>
-<p>Consider a continuous-time birth-death process <span class="math inline">\((X_t)_{t \ge 0}\)</span> on a finite state space <span class="math inline">\({0,1, \dots, N}\)</span>, where <span class="math inline">\(0\)</span> is an absorbing state. The birth rate from state <span class="math inline">\(k \ge 1\)</span> is composite: several distinct mechanisms contribute additively to a single aggregate intensity, <span class="math display">\[
-\lambda_k(\boldsymbol\beta) = \sum_{i=1}^K \beta_i f_i(k)
-= \boldsymbol\beta^\top \boldsymbol f(k),
-\]</span> with known structural functions <span class="math inline">\(f_i\)</span> and unknown intensities <span class="math inline">\(\beta_i &gt; 0\)</span>. Deaths occur at rate <span class="math inline">\(\mu_k = \mu r(k)\)</span> with known death basis function <span class="math inline">\(r\)</span> and unknown parameter <span class="math inline">\(\mu\)</span>.</p>
-<p>In the unmarked setting, the process is observed continuously through a single aggregate trajectory, and births are unmarked: an upward jump is observed but not which of the <span class="math inline">\(K\)</span> mechanisms produced it.</p>
-<p>Two inferential difficulties follow from this rate structure:</p>
-<ol type="1">
-<li><p><strong>Event-space deconvolution.</strong> The state is one-dimensional, but each birth event is latent. Recovering the individual <span class="math inline">\(\beta_i\)</span> from the aggregate path alone is therefore a deconvolution problem in event space.</p></li>
-<li><p><strong>Survival selection.</strong> Because <span class="math inline">\(0\)</span> is absorbing, the long trajectories one actually observes are those that have not gone extinct. Treating a surviving path as a draw from the unconditional law produces survival-selection bias.</p></li>
-</ol>
-<p>The framework here addresses both. The conditional likelihood used in the paper handles survival selection through the Doob-<span class="math inline">\(h\)</span> transform and the associated Q-process. The code below implements the running example, extracts sufficient statistics from simulated paths, and compares unconditional estimators, conditional MLEs, QMLEs, Fisher-information covariance estimates, and fixed-point working-score algorithms.</p>
-<p><strong>Example.</strong> Running example is the SIS epidemic on a complete hypergraph or complete simplicial complex. It is an example of a composite birth-death process. Here <span class="math inline">\(X_t = k\)</span> is the number of infected vertices, births are infections, deaths are recoveries, and the two birth mechanisms are pairwise and triadic transmission. The structural functions are <span class="math display">\[
-f_1(k,N)=k(N-k), \qquad
-f_2(k,N)=\binom{k}{2}(N-k),
-\qquad r(k)=k.
-\]</span> The birth parameters are reported in scaled coordinates <span class="math display">\[
-b_1 = N\beta_1, \qquad b_2 = N^2\beta_2,
-\]</span> so the parameter vector is</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">b1 =</span> ..., <span class="at">b2 =</span> ..., <span class="at">mu =</span> ...)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Consider a continuous-time birth–death process <span class="math inline">\((X_t)_{t\geq 0}\)</span> on <span class="math inline">\(\{0,1,\ldots,N\}\)</span> with absorbing state <span class="math inline">\(0\)</span>. At state <span class="math inline">\(k\)</span>, the birth and death rates are <span class="math display">\[
+\lambda_k(\boldsymbol\beta)=\sum_{i=1}^K \beta_i f_i(k),
+\qquad
+\mu_k=\mu r(k).
+\]</span> The functions <span class="math inline">\(f_i\)</span> and <span class="math inline">\(r\)</span> are known. An unmarked trajectory records the time and direction of each jump. All birth mechanisms produce the same jump <span class="math inline">\(k\to k+1\)</span>, so their contributions must be inferred from the dependence of the total birth rate on <span class="math inline">\(k\)</span>.</p>
+<p>In the simplicial susceptible–infected–susceptible (SIS) model, <span class="math inline">\(X_t\)</span> counts infected individuals. The implementation considers pairwise and triadic transmission on a complete simplicial complex with <span class="math inline">\(N\geq 3\)</span> individuals. The simulator uses <span class="math inline">\(\beta_1&gt;0\)</span>, <span class="math inline">\(\beta_2\geq 0\)</span> and <span class="math inline">\(\mu&gt;0\)</span>. Setting <span class="math inline">\(\beta_2=0\)</span> removes triadic transmission. The code uses the scaled parameters <span class="math display">\[
+\theta=(b_1,b_2,\mu),\qquad b_1=N\beta_1,\qquad b_2=N^2\beta_2.
+\]</span></p>
+<p>One null model used in the simulations has pairwise transmission alone.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">b1 =</span> <span class="fl">1.45</span>, <span class="at">b2 =</span> <span class="dv">0</span>, <span class="at">mu =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Survival conditioning.</strong> Let <span class="math inline">\(\tau_0\)</span> be the first hitting time of zero. For the testing experiment, <code>scripts/precompute_surviving_stats.R</code> simulates the original process and retains paths with <span class="math inline">\(X_T&gt;0\)</span>. The resulting trajectories have law <span class="math inline">\(\mathbb P_\theta(\,\cdot\mid\tau_0&gt;T)\)</span>. For each retained path, the test uses the maximum likelihood estimator (MLE) under the time-homogeneous <span class="math inline">\(Q\)</span>-process. The two path laws differ at finite <span class="math inline">\(T\)</span>.</p>
 </section>
 <section id="source-files" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Source files</h1>
-<p>Source files and what they implement:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 13%">
-<col style="width: 52%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>File</th>
 <th>Purpose</th>
-<th>Used for</th>
+<th>Use</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>R/01_rates.R</code></td>
-<td>Structural functions and birth-death rates</td>
-<td>All</td>
+<td>Structural functions and transition rates</td>
+<td>Simulation and inference</td>
 </tr>
 <tr class="even">
 <td><code>R/02_simulation.R</code></td>
-<td>Gillespie simulation of continuously observed sample paths</td>
-<td>Simulated paths, Figure 3</td>
+<td>Gillespie simulation of the original process</td>
+<td>Sample paths and Figure 3</td>
 </tr>
 <tr class="odd">
 <td><code>R/03_path_statistics.R</code></td>
-<td>Sufficient statistics: waiting times and jump counts</td>
-<td>Input to all estimators</td>
+<td>Occupation times and jump counts</td>
+<td>Input to the estimators</td>
 </tr>
 <tr class="even">
 <td><code>R/generator.R</code>, <code>R/pf.R</code></td>
-<td>Killed generator <span class="math inline">\(Q^{+}\)</span>, Perron–Frobenius objects, Doob-<span class="math inline">\(h\)</span> ratios, Q-process invariant distribution</td>
-<td>All conditional estimators</td>
+<td>Killed generator, Perron–Frobenius eigenvectors, Doob ratios and invariant distribution</td>
+<td><span class="math inline">\(Q\)</span>-process calculations</td>
 </tr>
 <tr class="odd">
 <td><code>R/unc_mle.R</code></td>
-<td>Naive unconditional MLE for unmarked births</td>
-<td>Figure 4(a) and Figure 7</td>
+<td>Unmarked unconditional MLE</td>
+<td>Figures 4(a) and 7</td>
 </tr>
 <tr class="even">
 <td><code>R/unc_mle_marked.R</code></td>
-<td>Naive unconditional MLE for marked births</td>
+<td>Marked unconditional MLE</td>
 <td>Figure 4(b)</td>
 </tr>
 <tr class="odd">
 <td><code>R/mle.R</code></td>
-<td>Full conditional MLE for unmarked births, including tilted rates and tilt-derivative score terms</td>
-<td>Figures 5, 7, and 8</td>
+<td>Unmarked <span class="math inline">\(Q\)</span>-process likelihood, score and MLE</td>
+<td>Figures 5, 7 and 8</td>
 </tr>
 <tr class="even">
 <td><code>R/mle_marked.R</code></td>
-<td>Full conditional MLE for marked births</td>
+<td>Marked <span class="math inline">\(Q\)</span>-process likelihood, score and MLE</td>
 <td>Figure 6</td>
 </tr>
 <tr class="odd">
-<td><code>R/qmle.R</code></td>
-<td>Quasi-MLE / working-score estimator for unmarked births</td>
-<td>Figure 7</td>
+<td><code>R/fisher.R</code></td>
+<td>Fisher information per unit time, covariance and standard errors</td>
+<td><a href="#one-sided-wald-test">Wald test</a> for Figure 8 and the size and power study</td>
 </tr>
 <tr class="even">
-<td><code>R/fisher.R</code></td>
-<td>Fisher information, covariance matrix, and standard errors for the full conditional MLE</td>
-<td>Figure 8</td>
+<td><code>R/qmle.R</code></td>
+<td>Unmarked quasi-MLE</td>
+<td>Estimator comparisons</td>
 </tr>
 <tr class="odd">
 <td><code>R/qem.R</code></td>
-<td>Stable Q-EM / fixed-point algorithms for marked and unmarked working-score</td>
-<td>Algorithm checks and diagnostics</td>
+<td>Fixed-point algorithms for the marked and unmarked working scores</td>
+<td>Algorithm checks</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="model-rates" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Model rates</h1>
-<p>The file <code>R/01_rates.R</code> defines the structural functions and transition rates for the complete-graph SIS example.</p>
+<p>The file <code>R/01_rates.R</code> defines the structural functions and transition rates for the simplicial SIS model.</p>
 <p>The unscaled birth basis functions <code>f1_complete(k, N)</code>, <code>f2_complete(k, N)</code> are <span class="math display">\[
 f_1(k,N)=k(N-k), \qquad f_2(k,N)=\binom{k}{2}(N-k).
 \]</span> The scaled basis functions <code>phi1_complete(k, N)</code>, <code>phi2_complete(k, N)</code> are <span class="math display">\[
 \phi_1(k,N)=\frac{f_1(k,N)}{N}, \qquad \phi_2(k,N)=\frac{f_2(k,N)}{N^2}.
 \]</span> The total birth rate in scaled coordinates <code>lambda_complete(k, b, N)</code> is <span class="math display">\[
 \lambda_k(b) = b_1 \phi_1(k,N) + b_2 \phi_2(k,N),
-\]</span> where <code>b</code> is a named vector, for example:</p>
+\]</span> where <code>b</code> is a named vector such as</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">b1 =</span> <span class="fl">1.01</span>, <span class="at">b2 =</span> <span class="fl">3.70</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The recovery basis function <code>r_complete(k)</code> is <span class="math inline">\(r(k)=k\)</span>.</p>
 <p>The death or recovery rate <code>mu_complete(k, mu)</code> is <span class="math display">\[
@@ -339,80 +325,106 @@ f_1(k,N)=k(N-k), \qquad f_2(k,N)=\binom{k}{2}(N-k).
 \]</span></p>
 <p>The total jump rate from state <span class="math inline">\(k\)</span>, <code>total_rate_complete(k, b, mu, N)</code>, is <span class="math display">\[
 \lambda_k(b)+\mu_k.
-\]</span> This is used by the Gillespie simulator to sample the next event time.</p>
+\]</span> At a nonabsorbing state, this is the rate of the exponential holding time.</p>
 </section>
 <section id="simulation" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Simulation</h1>
-<p>The Gillespie simulation for the complete-graph SIS birth-death process is implemented in <code>R/02_simulation.R</code>.</p>
+<p>The file <code>R/02_simulation.R</code> implements the Gillespie algorithm for the original SIS process.</p>
 <p>The function <code>simulate_path(theta, N, I0, time_max)</code> generates one continuous-time trajectory up to time <code>time_max</code>, starting from <code>I0</code> infected vertices.</p>
 <p>At state <span class="math inline">\(k\)</span>, the simulator uses event rates <span class="math display">\[
 b_1\phi_1(k,N), \qquad b_2\phi_2(k,N), \qquad \mu k.
 \]</span> The first two rates correspond to pairwise and triadic births. The third corresponds to recovery.</p>
-<p>The output is a data frame with columns:</p>
-<ul>
-<li><code>time</code>: event time;</li>
-<li><code>k</code>: number of infected vertices after the event;</li>
-<li><code>event_type</code>: event label;</li>
-<li><code>pre_jump_k</code>: state immediately before the jump;</li>
-<li><code>jump_type</code>: <code>1</code> for births, <code>-1</code> for recoveries, and <code>0</code> for non-jump rows.</li>
-</ul>
-<p>The possible values of <code>event_type</code> are:</p>
-<ul>
-<li><code>"initial"</code>: initial row at time zero;</li>
-<li><code>"PW_birth"</code>: pairwise birth;</li>
-<li><code>"HO_birth"</code>: triadic birth;</li>
-<li><code>"Recovery"</code>: recovery event;</li>
-<li><code>"end"</code>: terminal row at <code>time_max</code>.</li>
-</ul>
-<p>The labels <code>"PW_birth"</code> and <code>"HO_birth"</code> are the birth marks used for marked-birth inference. For unmarked-birth inference, these two event types are combined into a total birth count.</p>
-<p>The simulator stops early if the process reaches the absorbing state <span class="math inline">\(k=0\)</span>. From state <span class="math inline">\(k=N\)</span>, recoveries can still occur.</p>
+<p>The returned data frame records the event time (<code>time</code>), the state immediately after the event (<code>k</code>), the state immediately before a jump (<code>pre_jump_k</code>), the event label (<code>event_type</code>) and the direction of the jump (<code>jump_type</code>).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><code>event_type</code></th>
+<th style="text-align: right;"><code>jump_type</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"initial"</code></td>
+<td style="text-align: right;">0</td>
+<td>Initial state at time zero</td>
+</tr>
+<tr class="even">
+<td><code>"PW_birth"</code></td>
+<td style="text-align: right;">1</td>
+<td>Pairwise transmission</td>
+</tr>
+<tr class="odd">
+<td><code>"HO_birth"</code></td>
+<td style="text-align: right;">1</td>
+<td>Triadic transmission</td>
+</tr>
+<tr class="even">
+<td><code>"Recovery"</code></td>
+<td style="text-align: right;">−1</td>
+<td>Recovery</td>
+</tr>
+<tr class="odd">
+<td><code>"end"</code></td>
+<td style="text-align: right;">0</td>
+<td>State at <code>time_max</code></td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="math inline">\(k=N\)</span> only recoveries can occur. If the process reaches zero, jumps cease and the terminal row records <span class="math inline">\(k=0\)</span> at <code>time_max</code>.</p>
 </section>
 <section id="path-statistics" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Path statistics</h1>
-<p>The file <code>R/03_path_statistics.R</code> computes the sufficient statistics extracted from a simulated path.</p>
-<p>The function <code>compute_sufficient_stats(traj, N)</code> takes a trajectory returned by <code>simulate_path()</code> and returns occupation times and jump counts by pre-jump state.</p>
-<p>For each state <span class="math inline">\(k=0,\ldots,N\)</span>, it computes the occupation time <span class="math display">\[
-T_k = \text{total time spent in state } k
-\]</span> and jump counts by pre-jump state: <span class="math display">\[\begin{align*}
-U_k &amp;= \text{number of pairwise births from state } k \\[.5em]
-V_k &amp;= \text{number of triadic births from state } k \\[.5em]
-D_k &amp;= \text{number of recoveries from state } k
-\end{align*}\]</span></p>
-<p>The total unmarked birth count is <span class="math display">\[
-B_k = U_k + V_k.
-\]</span></p>
-<p>The returned object is a list with entries:</p>
-<ul>
-<li><code>T_k</code>: occupation times</li>
-<li><code>U_k</code>: pairwise birth counts</li>
-<li><code>V_k</code>: triadic birth counts</li>
-<li><code>D_k</code>: recovery counts</li>
-<li><code>B_k</code>: total birth counts</li>
-</ul>
-<p>The marked estimators use <code>U_k</code> and <code>V_k</code> separately. The unmarked estimators use only <code>B_k</code>.</p>
+<p>In <code>R/03_path_statistics.R</code>, <code>compute_sufficient_stats(traj, N)</code> takes a trajectory from <code>simulate_path()</code> and returns a list of occupation times and jump counts.</p>
+<p>Each list entry is a vector indexed by <span class="math inline">\(k=0,\ldots,N\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Entry</th>
+<th>Quantity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>T_k</code></td>
+<td>Time spent in state <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="even">
+<td><code>U_k</code></td>
+<td>Pairwise births from state <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>V_k</code></td>
+<td>Triadic births from state <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="even">
+<td><code>D_k</code></td>
+<td>Recoveries from state <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>B_k</code></td>
+<td>All births from state <span class="math inline">\(k\)</span>, <span class="math inline">\(B_k=U_k+V_k\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The marked likelihood uses <span class="math inline">\(U_k\)</span> and <span class="math inline">\(V_k\)</span> separately. The unmarked likelihood and the Wald test use only <span class="math inline">\(T_k\)</span>, <span class="math inline">\(B_k\)</span> and <span class="math inline">\(D_k\)</span>.</p>
 </section>
 <section id="q-process-objects" class="level1" data-number="6">
-<h1 data-number="6"><span class="header-section-number">6</span> Q-process objects</h1>
-<p>The files <code>R/generator.R</code> and <code>R/pf.R</code> construct the killed process and the Doob-<span class="math inline">\(h\)</span> transform.</p>
+<h1 data-number="6"><span class="header-section-number">6</span> <span class="math inline">\(Q\)</span>-process objects</h1>
+<p>The files <code>R/generator.R</code> and <code>R/pf.R</code> construct the killed process and the Doob <span class="math inline">\(h\)</span>-transform.</p>
 <p>The function <code>build_Q_plus_complete(par, N)</code> builds the killed generator <span class="math inline">\(Q^+\)</span> on states <span class="math inline">\(1,\ldots,N\)</span>. Its diagonal entries are <span class="math display">\[
 Q^{+}_{k,k}=-(\lambda_k+\mu_k).
 \]</span> For births, <span class="math display">\[
 Q^{+}_{k,k+1}=\lambda_k, \qquad k=1,\ldots,N-1.
 \]</span> For deaths inside the transient state space, <span class="math display">\[
 Q^{+}_{k,k-1}=\mu_k, \qquad k=2,\ldots,N.
-\]</span> The transition from state <span class="math inline">\(1\)</span> to state <span class="math inline">\(0\)</span> is killed and not included as an off-diagonal entry of <span class="math inline">\(Q^{+}\)</span>.</p>
+\]</span> The killing rate <span class="math inline">\(\mu_1\)</span> enters the diagonal at state <span class="math inline">\(1\)</span>. The matrix <span class="math inline">\(Q^+\)</span> has no column for state <span class="math inline">\(0\)</span>.</p>
 <section id="perronfrobenius-decomposition-rpf.r" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="perronfrobenius-decomposition-rpf.r"><span class="header-section-number">6.1</span> Perron–Frobenius decomposition: <code>R/pf.R</code></h2>
-<p>The function <code>pf_decomp_Qplus(Q_plus)</code> computes the Perron–Frobenius objects of the killed generator.</p>
-<p>It returns:</p>
-<ul>
-<li><code>gamma</code>: maximal real eigenvalue of <span class="math inline">\(Q^+\)</span>;</li>
-<li><code>h</code>: positive right eigenvector;</li>
-<li><code>v</code>: positive left eigenvector.</li>
-</ul>
+<h2 data-number="6.1" class="anchored" data-anchor-id="perronfrobenius-decomposition-rpf.r"><span class="header-section-number">6.1</span> Perron–Frobenius decomposition</h2>
+<p>The function <code>pf_decomp_Qplus(Q_plus)</code> in <code>R/pf.R</code> returns the principal eigenvalue (<code>gamma</code>), a positive right eigenvector (<code>h</code>) and a positive left eigenvector (<code>v</code>) of <span class="math inline">\(Q^+\)</span>.</p>
 <p>The convention is <span class="math display">\[
 Q^+h=\gamma h, \qquad v^\top Q^+=\gamma v^\top.
-\]</span> The vectors are normalized so that <span class="math display">\[
+\]</span> The vectors are normalised so that <span class="math display">\[
 \sum_{k=1}^N v_k h_k = 1.
 \]</span></p>
 </section>
@@ -426,8 +438,8 @@ R^{-}(k)=\frac{h(k-1)}{h(k)}, \qquad k=1,\ldots,N.
 <p>We have <span class="math inline">\(h(0) = 0\)</span>, so <span class="math inline">\(R^{-}(1) = 0\)</span>. The value <span class="math inline">\(R^{+}(N)\)</span> is undefined, since births from state <span class="math inline">\(N\)</span> are impossible.</p>
 </section>
 <section id="q-process-invariant-distribution" class="level2" data-number="6.3">
-<h2 data-number="6.3" class="anchored" data-anchor-id="q-process-invariant-distribution"><span class="header-section-number">6.3</span> Q-process invariant distribution</h2>
-<p>The function <code>compute_pi(v, h)</code> computes the invariant distribution of the Q-process, <span class="math inline">\(\pi_k = v_kh_k\)</span>.</p>
+<h2 data-number="6.3" class="anchored" data-anchor-id="q-process-invariant-distribution"><span class="header-section-number">6.3</span> <span class="math inline">\(Q\)</span>-process invariant distribution</h2>
+<p>The function <code>compute_pi(v, h)</code> computes the invariant distribution of the <span class="math inline">\(Q\)</span>-process, <span class="math inline">\(\pi_k = v_kh_k\)</span>.</p>
 </section>
 </section>
 <section id="unmarked-unconditional-mle" class="level1" data-number="7">
@@ -436,24 +448,18 @@ R^{-}(k)=\frac{h(k-1)}{h(k)}, \qquad k=1,\ldots,N.
 <p>The function <code>fit_unc_mle_complete(stats, N, init)</code> uses the sufficient statistics <span class="math inline">\(T_k\)</span>, <span class="math inline">\(B_k\)</span>, and <span class="math inline">\(D_k\)</span>, where <span class="math inline">\(B_k=U_k+V_k\)</span> is the total number of births from state <span class="math inline">\(k\)</span>.</p>
 <p>The unconditional birth intensity is <span class="math display">\[
 \lambda_k(b)=b_1\phi_1(k,N)+b_2\phi_2(k,N).
-\]</span> Since <span class="math inline">\(b_1\)</span> and <span class="math inline">\(b_2\)</span> are coupled inside <span class="math inline">\(\lambda_k(b)\)</span>, the birth part is optimized numerically.</p>
+\]</span> Since <span class="math inline">\(b_1\)</span> and <span class="math inline">\(b_2\)</span> are coupled inside <span class="math inline">\(\lambda_k(b)\)</span>, the birth part is optimised numerically.</p>
 <p>The recovery parameter has the closed-form estimate <span class="math display">\[
 \widehat\mu = \frac{\sum_{k=1}^{N}D_k}
 {\sum_{k=1}^{N}T_k k}.
 \]</span></p>
-<p>The main functions are:</p>
-<ul>
-<li><code>mu_hat_unc_complete(stats, N)</code>: closed-form estimate of <span class="math inline">\(\mu\)</span>;</li>
-<li><code>loglik_unc_complete(par, stats, N)</code>: unconditional log-likelihood;</li>
-<li><code>score_unc_complete(par, stats, N)</code>: unconditional score;</li>
-<li><code>fit_unc_mle_complete(stats, N, init)</code>: unconditional MLE.</li>
-</ul>
-<p>The fit returns <code>par_hat</code>, <code>loglik</code>, <code>score</code>, <code>convergence</code>, and the raw <code>optim</code> object. This estimator is “naive” because it treats the observed path as drawn from the unconditional law.</p>
+<p>The functions <code>mu_hat_unc_complete(stats, N)</code>, <code>loglik_unc_complete(par, stats, N)</code> and <code>score_unc_complete(par, stats, N)</code> compute the recovery rate estimate, log-likelihood and score, respectively.</p>
+<p>The list returned by <code>fit_unc_mle_complete()</code> includes <code>par_hat</code>, <code>loglik</code>, <code>score</code>, <code>convergence</code> and the raw <code>optim</code> object. Applied to a surviving trajectory, this estimator ignores survival selection.</p>
 </section>
 <section id="marked-unconditional-mle" class="level1" data-number="8">
 <h1 data-number="8"><span class="header-section-number">8</span> Marked unconditional MLE</h1>
 <p>The file <code>R/unc_mle_marked.R</code> computes the naive unconditional MLE when birth marks are observed.</p>
-<p>The function <code>fit_unc_mle_marked_complete(stats, N)</code> uses <span class="math inline">\(T_k\)</span>, <span class="math inline">\(U_k\)</span>, <span class="math inline">\(V_k\)</span>, and <span class="math inline">\(D_k\)</span>. Since the birth mechanism is observed, the unconditional likelihood separates by mechanism: <span class="math display">\[
+<p>The function <code>fit_unc_mle_marked_complete(stats, N)</code> uses <span class="math inline">\(T_k\)</span>, <span class="math inline">\(U_k\)</span>, <span class="math inline">\(V_k\)</span>, and <span class="math inline">\(D_k\)</span>. Observing the birth mechanism for each infection yields separate closed-form estimates. <span class="math display">\[
 \widehat b_1 =
 \frac{\sum_{k=1}^{N-1} U_k}
 {\sum_{k=1}^{N-1} T_k\phi_1(k,N)},
@@ -466,14 +472,12 @@ R^{-}(k)=\frac{h(k-1)}{h(k)}, \qquad k=1,\ldots,N.
 \frac{\sum_{k=1}^{N} D_k}
 {\sum_{k=1}^{N} T_k k}.
 \]</span></p>
-<p>The function returns <code>par_hat = c(b1 = ..., b2 = ..., mu = ...)</code>.</p>
+<p>The function returns a list whose <code>par_hat</code> entry contains the estimates in the order <code>b1</code>, <code>b2</code>, <code>mu</code>.</p>
 </section>
 <section id="conditional-mle-for-unmarked-births" class="level1" data-number="9">
-<h1 data-number="9"><span class="header-section-number">9</span> Conditional MLE for unmarked births</h1>
-<p>The file <code>R/mle.R</code> implements the full conditional MLE for unmarked births.</p>
-<p>The conditional likelihood is written using Q-process tilted rates. If <span class="math inline">\(h\)</span> is the Perron–Frobenius right eigenvector of the killed generator <span class="math inline">\(Q^+\)</span>, define <span class="math display">\[
-R^{+}(k)=\frac{h(k+1)}{h(k)}, \qquad R^{-}(k)=\frac{h(k-1)}{h(k)}.
-\]</span> The tilted birth and death rates are <span class="math display">\[
+<h1 data-number="9"><span class="header-section-number">9</span> <span class="math inline">\(Q\)</span>-process MLE for unmarked births</h1>
+<p>The file <code>R/mle.R</code> fits the <span class="math inline">\(Q\)</span>-process to an aggregate trajectory. The fit allows <span class="math inline">\(b_2\)</span> to take either sign, subject to <span class="math inline">\(\mu&gt;0\)</span> and <span class="math inline">\(\lambda_k(b)&gt;0\)</span> for <span class="math inline">\(1\leq k&lt;N\)</span>. For <span class="math inline">\(b_1&gt;0\)</span> and <span class="math inline">\(\mu&gt;0\)</span>, the null point <span class="math inline">\((b_1,0,\mu)\)</span> lies in the interior of this domain.</p>
+<p>The tilted birth and death rates are <span class="math display">\[
 \widetilde\lambda_k=\lambda_k(b)R^{+}(k), \qquad
 \widetilde\mu_k=\mu k R^{-}(k).
 \]</span></p>
@@ -485,21 +489,16 @@ B_k=U_k+V_k.
 <p>The function <code>compute_log_R_pm_complete(par, N)</code> computes the Perron–Frobenius objects and the log tilt ratios <span class="math display">\[
 \log R^{+}(k), \qquad \log R^{-}(k).
 \]</span></p>
-<p>The function <code>compute_tilted_rates_complete(par, N)</code> computes the base and tilted rates, including:</p>
-<ul>
-<li><code>R_plus</code>, <code>R_minus</code>;</li>
-<li><code>lambda_base</code>, <code>mu_base</code>;</li>
-<li><code>lambda_tilde</code>, <code>mu_tilde</code>.</li>
-</ul>
+<p>The function <code>compute_tilted_rates_complete(par, N)</code> returns the ratios (<code>R_plus</code>, <code>R_minus</code>), the original rates (<code>lambda_base</code>, <code>mu_base</code>) and the transformed rates (<code>lambda_tilde</code>, <code>mu_tilde</code>).</p>
 <p>The function <code>grad_log_R_num_complete(par, N, eps)</code> computes numerical derivatives of the log tilt factors, <span class="math display">\[
 \nabla_\theta \log R^{+}(k), \qquad
 \nabla_\theta \log R^{-}(k),
 \]</span> using centred finite differences.</p>
 </section>
 <section id="conditional-log-likelihood" class="level2" data-number="9.2">
-<h2 data-number="9.2" class="anchored" data-anchor-id="conditional-log-likelihood"><span class="header-section-number">9.2</span> Conditional log-likelihood</h2>
+<h2 data-number="9.2" class="anchored" data-anchor-id="conditional-log-likelihood"><span class="header-section-number">9.2</span> Log-likelihood</h2>
 <p>The function <code>loglik_mle_complete(par, stats, N)</code> evaluates <span class="math display">\[
-\ell_T(\theta) =
+\widetilde\ell_T(\theta) =
 \sum_{k=1}^{N-1}
 \left[
 B_k\log\widetilde\lambda_k - T_k\widetilde\lambda_k
@@ -509,30 +508,22 @@ B_k\log\widetilde\lambda_k - T_k\widetilde\lambda_k
 \left[
 D_k\log\widetilde\mu_k - T_k\widetilde\mu_k
 \right].
-\]</span> The death sum starts at <span class="math inline">\(k=2\)</span> because under the Q-process the transition from 1 to 0 is removed.</p>
+\]</span> The death sum starts at <span class="math inline">\(k=2\)</span> because under the <span class="math inline">\(Q\)</span>-process the transition from 1 to 0 is removed.</p>
 </section>
 <section id="conditional-score" class="level2" data-number="9.3">
-<h2 data-number="9.3" class="anchored" data-anchor-id="conditional-score"><span class="header-section-number">9.3</span> Conditional score</h2>
-<p>The function <code>score_mle_complete(par, stats, N, eps)</code> evaluates the full conditional score.</p>
-<p>Unlike the QMLE working score, this score includes the tilt sensitivity terms <span class="math display">\[
-\nabla_\theta \log R^{+}(k), \qquad
-\nabla_\theta \log R^{-}(k).
-\]</span></p>
+<h2 data-number="9.3" class="anchored" data-anchor-id="conditional-score"><span class="header-section-number">9.3</span> Score</h2>
+<p>The function <code>score_mle_complete(par, stats, N, eps)</code> evaluates the score <span class="math inline">\(\nabla_\theta\widetilde\ell_T(\theta)\)</span>, including the derivatives of both log tilt ratios.</p>
 </section>
 <section id="mle-fit" class="level2" data-number="9.4">
 <h2 data-number="9.4" class="anchored" data-anchor-id="mle-fit"><span class="header-section-number">9.4</span> MLE fit</h2>
-<p>The function <code>fit_mle_complete(stats, N, init)</code> computes the full conditional MLE by numerical optimization of <code>loglik_mle_complete()</code>.</p>
-<p>The fit returns <code>par_hat</code>, <code>loglik</code>, <code>score</code>, <code>convergence</code>, and the raw <code>optim</code> object.</p>
+<p>The function <code>fit_mle_complete(stats, N, init)</code> maximises <code>loglik_mle_complete()</code> over <span class="math inline">\((b_1,b_2,\mu)\)</span> using <code>optim()</code>.</p>
+<p>The returned list includes <code>par_hat</code>, <code>loglik</code>, <code>score</code>, <code>convergence</code> and the raw <code>optim</code> object.</p>
 </section>
 </section>
 <section id="conditional-mle-for-marked-births" class="level1" data-number="10">
-<h1 data-number="10"><span class="header-section-number">10</span> Conditional MLE for marked births</h1>
-<p>The file <code>R/mle_marked.R</code> implements the full conditional MLE when birth marks are observed. The marked likelihood uses the separate birth counts <span class="math display">\[
-U_k = \text{number of pairwise births from state } k,
-\]</span> and <span class="math display">\[
-V_k = \text{number of triadic births from state } k.
-\]</span></p>
-<p>Under the Q-process, the marked tilted birth rates are <span class="math display">\[
+<h1 data-number="10"><span class="header-section-number">10</span> <span class="math inline">\(Q\)</span>-process MLE for marked births</h1>
+<p>The file <code>R/mle_marked.R</code> fits the <span class="math inline">\(Q\)</span>-process when birth marks are observed. The likelihood uses the counts of pairwise births <span class="math inline">\(U_k\)</span> and triadic births <span class="math inline">\(V_k\)</span> separately.</p>
+<p>Under the <span class="math inline">\(Q\)</span>-process, the marked tilted birth rates are <span class="math display">\[
 \widetilde\lambda_{1,k}=
 b_1\phi_1(k,N)R^{+}(k),
 \qquad
@@ -541,48 +532,47 @@ b_2\phi_2(k,N)R^{+}(k),
 \]</span> and the tilted death rate is <span class="math display">\[
 \widetilde\mu_k=\mu k R^{-}(k).
 \]</span></p>
-<p>The functions in this file reuse the Q-process objects and numerical tilt derivatives from <code>R/mle.R</code>.</p>
+<p>The functions in this file reuse the <span class="math inline">\(Q\)</span>-process objects and numerical tilt derivatives from <code>R/mle.R</code>.</p>
 <section id="conditional-log-likelihood-1" class="level2" data-number="10.1">
-<h2 data-number="10.1" class="anchored" data-anchor-id="conditional-log-likelihood-1"><span class="header-section-number">10.1</span> Conditional log-likelihood</h2>
+<h2 data-number="10.1" class="anchored" data-anchor-id="conditional-log-likelihood-1"><span class="header-section-number">10.1</span> Log-likelihood</h2>
 <p>The function <code>loglik_mle_marked_complete(par, stats, N)</code> evaluates <span class="math display">\[
-\ell_T(\theta)=
+\begin{aligned}
+\widetilde\ell_T^{\,\mathrm{marked}}(\theta)
+&amp;=
 \sum_{k=1}^{N-1}
 \left[
 U_k\log\widetilde\lambda_{1,k} - T_k\widetilde\lambda_{1,k}
-\right]
-+
-\sum_{k=1}^{N-1}
+\right]\\
+&amp;\quad+
+\sum_{k=2}^{N-1}
 \left[
 V_k\log\widetilde\lambda_{2,k} - T_k\widetilde\lambda_{2,k}
-\right]
-+
+\right]\\
+&amp;\quad+
 \sum_{k=2}^{N}
 \left[
 D_k\log\widetilde\mu_k - T_k\widetilde\mu_k
 \right].
-\]</span></p>
+\end{aligned}
+\]</span> The triadic term vanishes at <span class="math inline">\(k=1\)</span> because triadic transmission requires two infected individuals.</p>
 </section>
 <section id="conditional-score-1" class="level2" data-number="10.2">
-<h2 data-number="10.2" class="anchored" data-anchor-id="conditional-score-1"><span class="header-section-number">10.2</span> Conditional score</h2>
-<p>The function <code>score_mle_marked_complete(par, stats, N, eps)</code> evaluates the full marked conditional score.</p>
-<p>The score includes the numerical derivatives of the tilt factors, <span class="math display">\[
-\nabla_\theta \log R^{+}(k), \qquad
-\nabla_\theta \log R^{-}(k).
-\]</span> Thus this is the full marked conditional score, not the fixed-tilt working score implemented in <code>R/qem.R</code>.</p>
+<h2 data-number="10.2" class="anchored" data-anchor-id="conditional-score-1"><span class="header-section-number">10.2</span> Score</h2>
+<p>The function <code>score_mle_marked_complete(par, stats, N, eps)</code> evaluates the marked score, including the numerical derivatives of the log tilt ratios.</p>
 </section>
 <section id="mle-fit-1" class="level2" data-number="10.3">
 <h2 data-number="10.3" class="anchored" data-anchor-id="mle-fit-1"><span class="header-section-number">10.3</span> MLE fit</h2>
-<p>The function <code>fit_mle_marked_complete(stats, N, init)</code> computes the marked conditional MLE by numerical optimization of <code>loglik_mle_marked_complete()</code>. The fit returns <code>par_hat</code>, <code>loglik</code>, <code>score</code>, <code>convergence</code>, and the raw <code>optim</code> object.</p>
+<p>The function <code>fit_mle_marked_complete(stats, N, init)</code> maximises <code>loglik_mle_marked_complete()</code> over strictly positive <span class="math inline">\(b_1\)</span>, <span class="math inline">\(b_2\)</span> and <span class="math inline">\(\mu\)</span>. The fit returns <code>par_hat</code>, <code>loglik</code>, <code>score</code>, <code>convergence</code> and the raw <code>optim</code> object.</p>
 </section>
 </section>
 <section id="qmle-for-unmarked-births" class="level1" data-number="11">
 <h1 data-number="11"><span class="header-section-number">11</span> QMLE for unmarked births</h1>
 <p>The file <code>R/qmle.R</code> implements the quasi-MLE for unmarked births.</p>
-<p>The QMLE is based on the Q-process likelihood, but uses a working score that treats the Doob-<span class="math inline">\(h\)</span> tilt factors as fixed. Equivalently, it ignores <span class="math display">\[
+<p>The working score treats the Doob ratios as fixed when differentiating the <span class="math inline">\(Q\)</span>-process log-likelihood. It omits the terms involving <span class="math display">\[
 \nabla_\theta \log R^{+}(k), \qquad
 \nabla_\theta \log R^{-}(k).
 \]</span></p>
-<p>The tilted rates still appear in the compensator terms, so the QMLE is not the same as the naive unconditional MLE.</p>
+<p>The compensators retain the tilted rates.</p>
 <p>For unmarked births, the observed birth count is <span class="math inline">\(B_k=U_k+V_k\)</span>. The working birth score uses <span class="math display">\[
 \frac{\partial}{\partial b_1}\log\lambda_k(b)=
 \frac{\phi_1(k,N)}{\lambda_k(b)},
@@ -592,7 +582,7 @@ D_k\log\widetilde\mu_k - T_k\widetilde\mu_k
 \]</span></p>
 <section id="working-score" class="level2" data-number="11.1">
 <h2 data-number="11.1" class="anchored" data-anchor-id="working-score"><span class="header-section-number">11.1</span> Working score</h2>
-<p>The function <code>score_qmle_complete(par, stats, N)</code> evaluates the QMLE working score. It uses <span class="math inline">\(T_k\)</span>, <span class="math inline">\(B_k\)</span>, and <span class="math inline">\(D_k\)</span>, and recomputes the Q-process tilt factors at the current parameter value.</p>
+<p>The function <code>score_qmle_complete(par, stats, N)</code> evaluates the QMLE working score. It uses <span class="math inline">\(T_k\)</span>, <span class="math inline">\(B_k\)</span>, and <span class="math inline">\(D_k\)</span>, and recomputes the <span class="math inline">\(Q\)</span>-process tilt factors at the current parameter value.</p>
 </section>
 <section id="numerical-jacobian" class="level2" data-number="11.2">
 <h2 data-number="11.2" class="anchored" data-anchor-id="numerical-jacobian"><span class="header-section-number">11.2</span> Numerical Jacobian</h2>
@@ -604,31 +594,30 @@ D_k\log\widetilde\mu_k - T_k\widetilde\mu_k
 </section>
 <section id="qmle-fit" class="level2" data-number="11.4">
 <h2 data-number="11.4" class="anchored" data-anchor-id="qmle-fit"><span class="header-section-number">11.4</span> QMLE fit</h2>
-<p>The function <code>fit_qmle_complete(stats, N, init)</code> computes the QMLE by iterating:</p>
+<p>The function <code>fit_qmle_complete(stats, N, init)</code> repeats four steps.</p>
 <ol type="1">
-<li>evaluate the working score</li>
-<li>update <span class="math inline">\((b_1,b_2)\)</span> by a Newton step using the numerical Jacobian</li>
-<li>update <span class="math inline">\(\mu\)</span> in closed form with the current tilt factor <span class="math inline">\(R^{-}\)</span></li>
-<li>recompute the tilt at the new parameter value</li>
+<li>Evaluate the working score.</li>
+<li>Update <span class="math inline">\((b_1,b_2)\)</span> by a Newton step using the numerical Jacobian.</li>
+<li>Recompute <span class="math inline">\(R^{-}\)</span> at the updated birth parameters and update <span class="math inline">\(\mu\)</span> in closed form.</li>
+<li>Evaluate the working score at the new parameter vector.</li>
 </ol>
 <p>The fit returns <code>par_hat</code>, <code>score</code>, <code>converged</code>, <code>iterations</code>, and <code>trace</code>.</p>
 </section>
 </section>
 <section id="fisher-information-and-covariance" class="level1" data-number="12">
-<h1 data-number="12"><span class="header-section-number">12</span> Fisher information and covariance:</h1>
-<p>The file <code>R/fisher.R</code> computes Fisher information and covariance estimates for the full conditional MLE.</p>
-<p>It is used to compute the Fisher-information-based standard error of the unconstrained conditional MLE of <span class="math inline">\(b_2\)</span>.</p>
+<h1 data-number="12"><span class="header-section-number">12</span> Fisher information and covariance</h1>
+<p>The file <code>R/fisher.R</code> computes the Fisher information per unit time and the plug-in covariance estimate for the unmarked <span class="math inline">\(Q\)</span>-process MLE.</p>
 <section id="score-weights" class="level2" data-number="12.1">
 <h2 data-number="12.1" class="anchored" data-anchor-id="score-weights"><span class="header-section-number">12.1</span> Score weights</h2>
 <p>The function <code>compute_full_score_weights_complete(par, N, eps)</code> computes the full score weights for births and deaths.</p>
-<p>For births, the weights are stored in <code>G_plus</code>. For deaths, they are stored in <code>G_minus</code>. These weights include the tilt sensitivity terms <span class="math display">\[
+<p>The matrices <code>G_plus</code> and <code>G_minus</code> contain the gradients of the log birth and death rates of the <span class="math inline">\(Q\)</span>-process. The weights include the terms <span class="math display">\[
 \nabla_\theta \log R^{+}(k), \qquad
 \nabla_\theta \log R^{-}(k).
-\]</span> Thus these are score weights for the full conditional MLE, not for the QMLE working score.</p>
+\]</span></p>
 </section>
 <section id="fisher-information" class="level2" data-number="12.2">
 <h2 data-number="12.2" class="anchored" data-anchor-id="fisher-information"><span class="header-section-number">12.2</span> Fisher information</h2>
-<p>The function <code>compute_fisher_complete(par, N, eps)</code> computes the Fisher information matrix <span class="math display">\[
+<p>The function <code>compute_fisher_complete(par, N, eps)</code> computes the Fisher information per unit time <span class="math display">\[
 \mathcal I(\theta) =
 \sum_{k=1}^{N-1}
 \pi_k \widetilde\lambda_k
@@ -637,42 +626,43 @@ G^{+}_k(G^{+}_k)^\top
 \sum_{k=2}^{N}
 \pi_k \widetilde\mu_k
 G^{-}_k(G^{-}_k)^\top.
-\]</span> Here <span class="math inline">\(\pi_k\)</span> is the invariant distribution of the Q-process, and <span class="math display">\[
+\]</span> Here <span class="math inline">\(\pi_k\)</span> is the invariant distribution of the <span class="math inline">\(Q\)</span>-process, and <span class="math display">\[
 \widetilde\lambda_k=\lambda_k(b)R^{+}(k),
 \qquad
 \widetilde\mu_k=\mu k R^{-}(k).
 \]</span></p>
-<p>The matrix is symmetrized before being returned.</p>
+<p>The matrix is symmetrised before being returned.</p>
 </section>
 <section id="covariance-matrix" class="level2" data-number="12.3">
 <h2 data-number="12.3" class="anchored" data-anchor-id="covariance-matrix"><span class="header-section-number">12.3</span> Covariance matrix</h2>
-<p>The function <code>vcov_mle_complete(par_hat, stats, N, eps, ridge)</code> computes <span class="math display">\[
-\widehat{\mathrm{Var}}(\widehat\theta) =
-\frac{1}{T_{\mathrm{obs}}}
-\widehat{\mathcal I}(\widehat\theta)^{-1},
-\]</span> where <span class="math display">\[
-T_{\mathrm{obs}}=\sum_{k=0}^N T_k.
+<p>With the default <code>ridge = 0</code>, <code>vcov_mle_complete(par_hat, stats, N, eps, ridge)</code> computes <span class="math display">\[
+\widehat{\mathrm{Var}}(\widetilde\theta_T)
+=\frac{1}{T}\mathcal I(\widetilde\theta_T)^{-1},
+\qquad T=\sum_{k=0}^N T_k.
 \]</span></p>
-<p>It returns:</p>
-<ul>
-<li><code>vcov</code>: estimated covariance matrix;</li>
-<li><code>fisher</code>: Fisher information matrix.</li>
-</ul>
-<p>The argument <code>ridge</code> adds a small diagonal ridge before inversion.</p>
+<p>The returned list contains the estimated covariance matrix (<code>vcov</code>) and the Fisher information per unit time (<code>fisher</code>). A positive <code>ridge</code> adds that amount to the diagonal of the information matrix before inversion.</p>
 </section>
 <section id="standard-errors" class="level2" data-number="12.4">
 <h2 data-number="12.4" class="anchored" data-anchor-id="standard-errors"><span class="header-section-number">12.4</span> Standard errors</h2>
-<p>The function <code>se_mle_complete(par_hat, stats, N, eps, ridge)</code> returns the square roots of the diagonal entries of the covariance matrix.</p>
-<p>For the boundary test, the relevant standard error is <span class="math display">\[
-\widehat{\mathrm{se}}(\widehat b_2) =
-\sqrt{\widehat{\mathrm{Var}}(\widehat b_2)}.
-\]</span></p>
+<p>The function <code>se_mle_complete(par_hat, stats, N, eps, ridge)</code> returns the square roots of the diagonal entries of the estimated covariance matrix.</p>
+</section>
+<section id="one-sided-wald-test" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="one-sided-wald-test"><span class="header-section-number">12.5</span> One-sided Wald test</h2>
+<p>The script <code>scripts/boundary_test_MLE_parallel.R</code> tests <span class="math inline">\(H_0:b_2=0\)</span> against <span class="math inline">\(H_1:b_2&gt;0\)</span>. It evaluates the Fisher information per unit time at the unmarked <span class="math inline">\(Q\)</span>-process MLE, <span class="math inline">\(\widehat{\mathcal I}_T=\mathcal I(\widetilde\theta_T)\)</span>.</p>
+<p>When <span class="math inline">\(\widehat{\mathcal I}_T\)</span> is positive definite, the script inverts the full matrix to account for estimation of <span class="math inline">\(b_1\)</span> and <span class="math inline">\(\mu\)</span>. The standard error, test statistic and one-sided <span class="math inline">\(p\)</span>-value are <span class="math display">\[
+\widehat{\mathrm{se}}(\widetilde b_{2,T})
+=\sqrt{\frac{(\widehat{\mathcal I}_T^{-1})_{22}}{T}},
+\qquad
+Z_{2,T}=\frac{\widetilde b_{2,T}}{\widehat{\mathrm{se}}(\widetilde b_{2,T})},
+\qquad
+p_{2,T}=1-\Phi(Z_{2,T}).
+\]</span> Here <span class="math inline">\(\Phi\)</span> is the standard normal distribution function. If <span class="math inline">\(\widehat{\mathcal I}_T\)</span> fails to be positive definite, the script sets <span class="math inline">\(Z_{2,T}=0\)</span> and <span class="math inline">\(p_{2,T}=1\)</span>. The test rejects when <span class="math inline">\(p_{2,T}&lt;\alpha\)</span>, with <span class="math inline">\(\alpha=0.05\)</span> in the simulations.</p>
+<p>For each parameter setting, <code>data/wald_summary.csv</code> reports the rejection frequency <span class="math inline">\(\widehat r\)</span> among <span class="math inline">\(M\)</span> surviving trajectories (<code>rate</code>) and its Monte Carlo standard error <span class="math inline">\(\sqrt{\widehat r(1-\widehat r)/M}\)</span> (<code>mcse</code>). The column <code>measure</code> identifies empirical size at the specified null point (<span class="math inline">\(b_2=0\)</span>) or power at the specified alternative (<span class="math inline">\(b_2&gt;0\)</span>).</p>
 </section>
 </section>
 <section id="q-em-and-working-score-algorithms" class="level1" data-number="13">
 <h1 data-number="13"><span class="header-section-number">13</span> Q-EM and working-score algorithms</h1>
-<p>The file <code>R/qem.R</code> implements stable fixed-point algorithms suggested by the Q-process likelihood.</p>
-<p>This is an EM-type algorithm for the working-score problem, not for the full conditional likelihood. In the full likelihood, the tilt factors depend on the parameter vector, and their derivatives contribute to the exact score. The Q-EM algorithms ignore these sensitivity terms during each update and recompute the tilt at the next iterate.</p>
+<p>The file <code>R/qem.R</code> implements fixed-point iterations for the working scores. Each update holds the tilt factors fixed and the next iteration recomputes them at the updated parameter values.</p>
 <p>The function <code>compute_q_tilt_complete(par, N)</code> computes the current Doob-<span class="math inline">\(h\)</span> tilt factors <span class="math inline">\(R^{+}(k)\)</span> and <span class="math inline">\(R^{-}(k)\)</span>.</p>
 <section id="marked-births" class="level2" data-number="13.1">
 <h2 data-number="13.1" class="anchored" data-anchor-id="marked-births"><span class="header-section-number">13.1</span> Marked births</h2>
@@ -692,23 +682,22 @@ b_2^{(m+1)} =
 \frac{\sum_{k=2}^{N} D_k}
 {\sum_{k=2}^{N}T_k r(k)R^{-,(m)}(k)}.
 \]</span></p>
-<p>Algorithm repeats these steps until the stopping criterion is met or the maximum number of iterations is reached.</p>
+<p>The algorithm repeats these steps until the stopping criterion is met or the maximum number of iterations is reached.</p>
 </section>
 <section id="unmarked-births" class="level2" data-number="13.2">
 <h2 data-number="13.2" class="anchored" data-anchor-id="unmarked-births"><span class="header-section-number">13.2</span> Unmarked births</h2>
 <p>The function <code>fit_qem_unmarked_complete(stats, N, init, max_iter, tol)</code> implements the fixed-point algorithm when birth marks are unobserved.</p>
-<p>Only birth count <span class="math inline">\(B_k= U_k + V_k\)</span> is observed. At iteration <span class="math inline">\(m\)</span>, the algorithm imputes the expected split of using the current birth parameters.</p>
-<p>The conditional probabilities in E-step are <span class="math display">\[
-\begin{align*}
+<p>At iteration <span class="math inline">\(m\)</span>, the algorithm allocates the <span class="math inline">\(B_k\)</span> births from state <span class="math inline">\(k\)</span> to the two transmission mechanisms in proportion to their current rates. The allocation probabilities are <span class="math display">\[
+\begin{aligned}
 p_1^{(m)}(k) &amp;=
 \frac{b_1^{(m)}\phi_1(k)}
-{b_1^{(m)}\phi_1(k)+b_2^{(m)}\phi_2(k)}, \\[2em]
+{b_1^{(m)}\phi_1(k)+b_2^{(m)}\phi_2(k)}, \\[0.5em]
 p_2^{(m)}(k) &amp;=
 \frac{b_2^{(m)}\phi_2(k)}
 {b_1^{(m)}\phi_1(k)+b_2^{(m)}\phi_2(k)}.
-\end{align*}
+\end{aligned}
 \]</span></p>
-<p>The common Doob-transform factor <span class="math inline">\(R^+(k)\)</span> cancels in these ratios, since it multiplies every birth mechanism at the same state. Thus the E-step does not involve the tilt factor. The imputed total birth counts are <span class="math display">\[
+<p>The common factor <span class="math inline">\(R^+(k)\)</span> cancels in these ratios, since it multiplies every birth mechanism at the same state. Thus the E-step does not involve the tilt factor. The imputed total birth counts are <span class="math display">\[
 \widehat U^{(m)} = \sum_{k=1}^{N-1} B_k p_1^{(m)}(k), \qquad
 \widehat V^{(m)} = \sum_{k=1}^{N-1} B_k p_2^{(m)}(k).
 \]</span></p>
@@ -727,8 +716,8 @@ b_2^{(m+1)} =
 \frac{\sum_{k=2}^{N} D_k}
 {\sum_{k=2}^{N} T_k k R^{-,(m)}(k)}.
 \]</span></p>
-<p>The unmarked map converges more slowly than the marked one, because the imputation probabilities <span class="math inline">\(p_1^{(m)},p_2^{(m)}\)</span> depend on the current parameters and so feed back into each iterate.</p>
-<p>The script <code>scripts/check_qem_estimators.R</code> compares the Q-EM fixed-point estimates with the QMLE and conditional MLE estimates.</p>
+<p>The allocation probabilities change with the birth parameters and are recomputed at each iteration.</p>
+<p>The script <code>scripts/check_qem_estimators.R</code> compares the unmarked fixed-point estimates with the QMLE and the marked fixed-point estimates with the marked <span class="math inline">\(Q\)</span>-process MLE.</p>
 
 
 </section>

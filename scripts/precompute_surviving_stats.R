@@ -2,24 +2,25 @@
 #
 # Precompute sufficient statistics from surviving trajectories.
 #
-# Baseline parameter, used for Figures 4--7:
+# Baseline parameter, used for Figures 4 to 7:
 #   theta0 = c(b1 = 1.01, b2 = 3.70, mu = 1)
 #
-# Output for T = 100, 200, ..., 1000:
+# Outputs for T = 100, 200, ..., 1000:
 #   data/simulated/stats_baseline_T{T}_M200.rds
 #
-# Null parameter, used for Figure 8:
-#   theta_null = c(b1 = 2.875, b2 = 0, mu = 1)
-#
-# Output:
-#   data/simulated/stats_null_T1000_M1000.rds
+# Outputs for testing:
+# data/simulated/
+#   stats_test_b1_1.45_b2_0.00_T1000_M1000.rds
+#   stats_test_b1_1.45_b2_0.20_T1000_M1000.rds
+#   stats_test_b1_1.45_b2_0.40_T1000_M1000.rds
+#   stats_test_b1_1.45_b2_0.60_T1000_M1000.rds
 #
 # Each file contains:
 #   stats    : list of sufficient-statistics objects
 #   n_tries  : number of simulated paths required to obtain each survivor
 #
 # The baseline seed rule is seed = 1000 * T + m, matching the estimator
-# scripts used for Figures 4--7.
+# scripts used for Figures 4 to 7.
 
 library(parallel)
 
@@ -30,8 +31,13 @@ source("R/03_path_statistics.R")
 N <- 100
 I0 <- 10
 
+# Baseline parameters for Figures 4 to 7
 theta_baseline <- c(b1 = 1.01, b2 = 3.70, mu = 1.0)
-theta_null     <- c(b1 = 2.875, b2 = 0.00, mu = 1.0)
+
+# Parameters for the one-sided Wald test
+b1 <- 1.45
+b2_grid <- c(0, 0.2, 0.4, 0.6)
+
 
 ncores <- detectCores()
 
@@ -57,6 +63,13 @@ simulate_stats_one <- function(m, T_max, theta, seed) {
 
 
 simulate_stats_set <- function(theta, T_max, M, outfile, seed_fun) {
+
+  # avoid recomputing previously generated datasets
+  if (file.exists(outfile)) {
+    cat("Skipping existing", outfile, "\n")
+    return(invisible(NULL))
+  }
+
   cat("\n=== Simulating", outfile, "===\n")
   t0 <- proc.time()
 
@@ -90,7 +103,7 @@ simulate_stats_set <- function(theta, T_max, M, outfile, seed_fun) {
   cat("Avg tries:", mean(obj$n_tries), "\n")
 }
 
-# Baseline simulations for Figures 4--7.
+# Baseline simulations for Figures 4 to 7
 for (T_max in seq(100, 1000, by = 100)) {
   simulate_stats_set(
     theta = theta_baseline,
@@ -101,13 +114,23 @@ for (T_max in seq(100, 1000, by = 100)) {
   )
 }
 
-# Null simulations for Figure 8.
-simulate_stats_set(
-  theta = theta_null,
-  T_max = 1000,
-  M = 1000,
-  outfile = "data/simulated/stats_null_T1000_M1000.rds",
-  seed_fun = function(T, m) 1000 * T + m
-)
+# Empirical size and power of the one-sided Wald test
+T_max <- 1000L
+M <- 1000L
+
+for (j in seq_along(b2_grid)) {
+  b2 <- b2_grid[j]
+
+  simulate_stats_set(
+    theta = c(b1 = b1, b2 = b2, mu = 1),
+    T_max = T_max,
+    M = M,
+    outfile = sprintf(
+      "data/simulated/stats_test_b1_%.2f_b2_%.2f_T%d_M%d.rds",
+      b1, b2, T_max, M
+    ),
+    seed_fun = function(T, m) 1000000L * (j + 1L) + m
+  )
+}
 
 cat("\nAll done.\n")
