@@ -149,3 +149,13 @@ tab <- do.call(rbind, rows)
 print(tab, row.names = FALSE, digits = 4)
 
 write.csv(tab, "data/wald_summary.csv", row.names = FALSE)
+
+
+# DONE
+#     b1  b2    M survival_hat measure rejections  rate     mcse
+#  2.875 0.0 1000       1.0000    size         28 0.028 0.005217
+#  1.450 0.0 1000       0.3529    size         40 0.040 0.006197
+#  1.450 0.2 1000       0.4346   power        231 0.231 0.013328
+#  1.450 0.4 1000       0.5498   power        561 0.561 0.015693
+#  1.450 0.6 1000       0.6184   power        873 0.873 0.010530
+
