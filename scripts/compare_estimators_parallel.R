@@ -2,8 +2,7 @@
 #
 # Compute M = 200 estimates for T = 100, 200, ..., 1000:
 #   - naive unconditional MLE
-#   - conditional MLE
-#   - QMLE
+#   - Q-process MLE
 #
 # Input for T = 100, 200, ..., 1000:
 #   data/simulated/stats_baseline_T{T}_M200.rds
@@ -19,8 +18,7 @@
 # The columns b1_mle and b2_mle for T = 200, 500, 1000 are used for Figure 5.
 #
 # The precomputed statistics contain U_k, V_k, D_k, T_k and B_k = U_k + V_k,
-# so the same saved data can be used for unconditional MLE, conditional MLE,
-# QMLE, and marked-birth estimators.
+# so the same saved data can be used for both MLEs and the marked-birth fits.
 #
 
 library(parallel)
@@ -28,7 +26,6 @@ library(parallel)
 source("R/01_rates.R")
 source("R/generator.R")
 source("R/pf.R")
-source("R/qmle.R")
 source("R/mle.R")
 source("R/unc_mle.R")
 
@@ -44,22 +41,21 @@ cat("Using", ncores, "cores\n")
 run_one <- function(m, stats_list, N) {
   stats <- stats_list[[m]]
 
-  fit_unc  <- fit_unc_mle_complete(stats, N, init = init)
-  fit_qmle <- fit_qmle_complete(stats, N, init = init, verbose = FALSE)
-  fit_mle  <- fit_mle_complete(stats, N, init = fit_qmle$par_hat)
+  fit_unc <- fit_unc_mle_complete(stats, N, init = init)
+
+  fit_mle <- fit_mle_complete(
+    stats, N, init = fit_unc$par_hat,
+    control = list(maxit = 200, reltol = 1e-12)
+  )
 
   c(
-    b1_unc  = unname(fit_unc$par_hat["b1"]),
-    b2_unc  = unname(fit_unc$par_hat["b2"]),
-    mu_unc  = unname(fit_unc$par_hat["mu"]),
+    b1_unc = unname(fit_unc$par_hat["b1"]),
+    b2_unc = unname(fit_unc$par_hat["b2"]),
+    mu_unc = unname(fit_unc$par_hat["mu"]),
 
-    b1_mle  = unname(fit_mle$par_hat["b1"]),
-    b2_mle  = unname(fit_mle$par_hat["b2"]),
-    mu_mle  = unname(fit_mle$par_hat["mu"]),
-
-    b1_qmle = unname(fit_qmle$par_hat["b1"]),
-    b2_qmle = unname(fit_qmle$par_hat["b2"]),
-    mu_qmle = unname(fit_qmle$par_hat["mu"])
+    b1_mle = unname(fit_mle$par_hat["b1"]),
+    b2_mle = unname(fit_mle$par_hat["b2"]),
+    mu_mle = unname(fit_mle$par_hat["mu"])
   )
 }
 
@@ -97,10 +93,6 @@ for (T_max in T_grid) {
     b2_mle  = results_mat[, "b2_mle"],
     mu_mle  = results_mat[, "mu_mle"],
 
-    b1_qmle = results_mat[, "b1_qmle"],
-    b2_qmle = results_mat[, "b2_qmle"],
-    mu_qmle = results_mat[, "mu_qmle"],
-
     n_tries = obj$n_tries
   )
 
@@ -115,15 +107,11 @@ for (T_max in T_grid) {
     "\n"
   )
   cat(
-    "Cond. MLE mean:  ",
+    "Q-process MLE mean:",
     colMeans(results_df[, c("b1_mle", "b2_mle", "mu_mle")], na.rm = TRUE),
     "\n"
   )
-  cat(
-    "QMLE mean:       ",
-    colMeans(results_df[, c("b1_qmle", "b2_qmle", "mu_qmle")], na.rm = TRUE),
-    "\n"
-  )
+
   cat("Avg tries:", mean(results_df$n_tries, na.rm = TRUE), "\n")
 }
 
