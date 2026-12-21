@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -69,14 +72,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d31a0c91b01e363be7b7a36e602e2c70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -106,7 +110,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -138,19 +142,18 @@ window.Quarto = {
 <link rel="stylesheet" href="../styles.css">
 </head>
 
-<body class="floating nav-fixed quarto-light">
+<body class="floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">composite-birth-death</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -167,23 +170,24 @@ window.Quarto = {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
-    <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="1">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="1">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#figure-3-surviving-trajectory" id="toc-figure-3-surviving-trajectory" class="nav-link" data-scroll-target="#figure-3-surviving-trajectory">Figure 3: surviving trajectory</a></li>
   <li><a href="#figure-4-unconditional-mles" id="toc-figure-4-unconditional-mles" class="nav-link" data-scroll-target="#figure-4-unconditional-mles">Figure 4: unconditional MLEs</a></li>
-  <li><a href="#figures-5-and-6-conditional-mles" id="toc-figures-5-and-6-conditional-mles" class="nav-link" data-scroll-target="#figures-5-and-6-conditional-mles">Figures 5 and 6: conditional MLEs</a></li>
+  <li><a href="#figures-5-and-6-conditional-mles" id="toc-figures-5-and-6-conditional-mles" class="nav-link" data-scroll-target="#figures-5-and-6-conditional-mles">Figures 5 and 6: <span class="math inline">\(Q\)</span>-process MLEs</a></li>
   <li><a href="#figure-7-estimator-comparison" id="toc-figure-7-estimator-comparison" class="nav-link" data-scroll-target="#figure-7-estimator-comparison">Figure 7: estimator comparison</a></li>
-  <li><a href="#figure-8-boundary-test" id="toc-figure-8-boundary-test" class="nav-link" data-scroll-target="#figure-8-boundary-test">Figure 8 and the size and power study</a></li>
+  <li><a href="#table-1-size-and-power" id="toc-table-1-size-and-power" class="nav-link" data-scroll-target="#table-1-size-and-power">Table 1: empirical size and power of the one-sided Wald test</a></li>
   </ul>
 </nav>
 </nav>
@@ -192,7 +196,7 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -222,14 +226,15 @@ window.Quarto = {
 <p>R version 4.5.2 was used. The only non-base package required is <code>dplyr</code> (version 1.2.1 was used):</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The scripts also use the base package <code>parallel</code>. Plotting uses base R graphics only.</p>
-<p>The workflow for Figures 3–8 and the size and power study has three steps.</p>
+<p>The workflow for Figures 3–7 and Table 1 has three steps.</p>
 <ol type="1">
 <li>simulate surviving trajectories and save sufficient statistics in <code>data/simulated/</code></li>
-<li>compute the estimates and Wald test results and save them as CSV files in <code>data/</code></li>
-<li>generate figures from CSV files and save them in PDF in <code>figures/</code></li>
+<li>save the estimates and Wald test results in <code>data/</code>, including <code>data/wald_summary.csv</code> for Table 1</li>
+<li>save Figures 3–7 as PDF files in <code>figures/</code></li>
 </ol>
-<p>Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at <span class="math inline">\(b_1=1.45\)</span> for the <a href="#figure-8-boundary-test">size and power study</a>. Skip this step if the required files are already in <code>data/simulated/</code>.</p>
+<p>Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at <span class="math inline">\(b_1=1.45\)</span> for the <a href="#table-1-size-and-power">size and power study in Table 1</a>. Skip this step if the required files are already in <code>data/simulated/</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/precompute_surviving_stats.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To redraw Figures 4 and 7 from existing CSV files, run only the plotting scripts. To recompute the estimates, run <code>scripts/compare_estimators_parallel.R</code> once for Figures 4(a), 5 and 7. It reads all ten baseline files for <span class="math inline">\(T=100,200,\ldots,1000\)</span>. Figure 4(b) also requires <code>scripts/test_unc_mle_marked.R</code>.</p>
 <p>To run the full workflow, including simulation, estimation, testing and plotting, use the shell script.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./reproduce_figures.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
@@ -248,32 +253,31 @@ b_1=1.01, \qquad b_2=3.70, \qquad \mu=1.
 </section>
 <section id="figure-4-unconditional-mles" class="level1">
 <h1>Figure 4: unconditional MLEs</h1>
-<p>Figure 4 uses <span class="math inline">\(200\)</span> trajectories conditioned to survive up to time <span class="math inline">\(T=1000\)</span>.</p>
-<p>Required sufficient statistics:</p>
-<pre class="text"><code>data/simulated/stats_baseline_T1000_M200.rds</code></pre>
+<p>Both panels use the same <span class="math inline">\(200\)</span> trajectories conditioned on survival to <span class="math inline">\(T=1000\)</span>. Panel (a) uses the total birth counts <span class="math inline">\(B_k=U_k+V_k\)</span>. Panel (b) uses the pairwise and triadic birth counts <span class="math inline">\(U_k\)</span> and <span class="math inline">\(V_k\)</span> separately.</p>
+<p>The file <code>data/simulated/stats_baseline_T1000_M200.rds</code> contains the sufficient statistics for both panels.</p>
 <p>Compute estimates:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/compare_estimators_parallel.R</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/test_unc_mle_marked.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/compare_estimators_parallel.R</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/test_unc_mle_marked.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Outputs:</p>
 <pre class="text"><code>data/comparison_estimators_1000.csv
 data/comparison_estimators_marked_1000.csv</code></pre>
 <p>Plot:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig04_plot_unconditional_mle.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig04_plot_unconditional_mle.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Outputs:</p>
 <pre class="text"><code>figures/unconditional_mle_1000.pdf
 figures/unconditional_mle_marked_1000.pdf</code></pre>
-<p>The unmarked panel uses total birth counts <span class="math inline">\(B_k = U_k + V_k\)</span>. The marked panel uses <span class="math inline">\(U_k\)</span> and <span class="math inline">\(V_k\)</span> separately.</p>
+<p>The black cross marks the true value <span class="math inline">\((b_1,b_2)=(1.01,3.70)\)</span>, the red circle the empirical mean and the black diamond the probability limit. The plotting script <a href="../index.html#figure-4-limits">computes the probability limits</a> from the model parameters. For <span class="math inline">\(N=100\)</span> and <span class="math inline">\(\mu=1\)</span>, the diamonds lie at approximately <span class="math inline">\((1.0567,3.5046)\)</span> in panel (a) and <span class="math inline">\((1.0152,3.7109)\)</span> in panel (b).</p>
 </section>
 <section id="figures-5-and-6-conditional-mles" class="level1">
-<h1>Figures 5 and 6: conditional MLEs</h1>
+<h1>Figures 5 and 6: <span class="math inline">\(Q\)</span>-process MLEs</h1>
 <p>Figures 5 and 6 use <span class="math inline">\(200\)</span> trajectories conditioned to survive up to times <span class="math inline">\(T=200,500,1000\)</span>.</p>
 <p>Required sufficient statistics:</p>
 <pre class="text"><code>data/simulated/stats_baseline_T200_M200.rds
 data/simulated/stats_baseline_T500_M200.rds
 data/simulated/stats_baseline_T1000_M200.rds</code></pre>
 <p>Compute estimates:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/compare_estimators_parallel.R</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/validate_mle_marked_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/compare_estimators_parallel.R</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/validate_mle_marked_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Outputs:</p>
 <pre class="text"><code>data/comparison_estimators_200.csv
 data/comparison_estimators_500.csv
@@ -282,9 +286,9 @@ data/comparison_estimators_1000.csv
 data/estimates_mle_marked_200.csv
 data/estimates_mle_marked_500.csv
 data/estimates_mle_marked_1000.csv</code></pre>
-<p>The <code>comparison_estimators_{T}.csv</code> files contain the unmarked conditional MLE columns <code>b1_mle</code>, <code>b2_mle</code>, and <code>mu_mle</code>. The <code>estimates_mle_marked_{T}.csv</code> files contain the corresponding marked estimates.</p>
+<p>The <code>comparison_estimators_{T}.csv</code> files contain the unmarked <span class="math inline">\(Q\)</span>-process MLE columns <code>b1_mle</code>, <code>b2_mle</code>, and <code>mu_mle</code>. The <code>estimates_mle_marked_{T}.csv</code> files contain the corresponding marked estimates.</p>
 <p>Plot:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig05-06_plot_mle_consistency_panels.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig05-06_plot_mle_consistency_panels.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Outputs:</p>
 <pre class="text"><code>figures/mle_consistency_unmarked_200.pdf
 figures/mle_consistency_unmarked_500.pdf
@@ -296,29 +300,50 @@ figures/mle_consistency_marked_1000.pdf</code></pre>
 </section>
 <section id="figure-7-estimator-comparison" class="level1">
 <h1>Figure 7: estimator comparison</h1>
-<p>Figure 7 uses <span class="math inline">\(200\)</span> trajectories conditioned to survive up to times <span class="math inline">\(T=100,200,\dots,1000\)</span>.</p>
+<p>Figure 7 compares the sample means of the unconditional MLE and the <span class="math inline">\(Q\)</span>-process MLE for unmarked births. At each <span class="math inline">\(T=100,200,\ldots,1000\)</span>, both estimators use the same <span class="math inline">\(200\)</span> trajectories conditioned on survival to <span class="math inline">\(T\)</span>. The dashed lines mark the true values <span class="math inline">\(b_1=1.01\)</span> in panel (a) and <span class="math inline">\(b_2=3.70\)</span> in panel (b).</p>
 <p>Required sufficient statistics:</p>
 <pre class="text"><code>data/simulated/stats_baseline_T100_M200.rds
 ...
 data/simulated/stats_baseline_T1000_M200.rds</code></pre>
 <p>Compute estimates:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/compare_estimators_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/compare_estimators_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Outputs:</p>
 <pre class="text"><code>data/comparison_estimators_100.csv
 ...
 data/comparison_estimators_1000.csv</code></pre>
-<p>Files contain the unconditional MLE, conditional MLE, and QMLE columns:</p>
-<pre class="text"><code>b1_unc,  b2_unc,  mu_unc
-b1_mle,  b2_mle,  mu_mle
-b1_qmle, b2_qmle, mu_qmle</code></pre>
+<p>Each file contains one row per trajectory. The plotting script averages the <span class="math inline">\(b_1\)</span> and <span class="math inline">\(b_2\)</span> estimates separately for each horizon and estimator.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Estimator</th>
+<th><span class="math inline">\(b_1\)</span></th>
+<th><span class="math inline">\(b_2\)</span></th>
+<th><span class="math inline">\(\mu\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unconditional MLE</td>
+<td><code>b1_unc</code></td>
+<td><code>b2_unc</code></td>
+<td><code>mu_unc</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(Q\)</span>-process MLE</td>
+<td><code>b1_mle</code></td>
+<td><code>b2_mle</code></td>
+<td><code>mu_mle</code></td>
+</tr>
+</tbody>
+</table>
 <p>Plot:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig07_plot_compare_estimators.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig07_plot_compare_estimators.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Outputs:</p>
 <pre class="text"><code>figures/comparison_estimator_means_a.pdf
 figures/comparison_estimator_means_b.pdf</code></pre>
 </section>
-<section id="figure-8-boundary-test" class="level1">
-<h1>Figure 8 and the size and power study</h1>
+<section id="table-1-size-and-power" class="level1">
+<h1>Table 1: empirical size and power of the one-sided Wald test</h1>
 <p>The <a href="../index.html#one-sided-wald-test">one-sided Wald test</a> rejects <span class="math inline">\(H_0:b_2=0\)</span> in favour of <span class="math inline">\(H_1:b_2&gt;0\)</span> when <span class="math inline">\(p_{2,T}&lt;0.05\)</span>. Each setting uses <span class="math inline">\(M=1000\)</span> independent trajectories of the original SIS process with <span class="math inline">\(N=100\)</span>, <span class="math inline">\(X_0=10\)</span> and <span class="math inline">\(\mu=1\)</span>, conditioned on survival up to <span class="math inline">\(T=1000\)</span>.</p>
 <p>The test script reuses the original null dataset at <span class="math inline">\(b_1=2.875\)</span> supplied with the repository. The other four datasets come from <code>scripts/precompute_surviving_stats.R</code>.</p>
 <table class="caption-top table">
@@ -364,21 +389,27 @@ figures/comparison_estimator_means_b.pdf</code></pre>
 </tbody>
 </table>
 <p>Run the test for all five settings with a single command.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/boundary_test_MLE_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/boundary_test_MLE_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>For each trajectory, the script fits the unmarked <span class="math inline">\(Q\)</span>-process model and evaluates the Fisher information per unit time at the MLE. It records the estimates, the plug-in standard error <code>se_b2</code>, the Wald statistic <code>Z_b2</code>, the one-sided <span class="math inline">\(p\)</span>-value <code>p_b2</code> and the rejection indicator <code>reject</code> in the corresponding file.</p>
 <pre class="text"><code>data/boundary_test_MLE.csv
 data/test_b1_1.45_b2_0.00.csv
 data/test_b1_1.45_b2_0.20.csv
 data/test_b1_1.45_b2_0.40.csv
 data/test_b1_1.45_b2_0.60.csv</code></pre>
-<p>The file <code>data/wald_summary.csv</code> contains one row per setting. The rejection frequency <span class="math inline">\(\widehat r\)</span> (<code>rate</code>) is the number of rejections (<code>rejections</code>) divided by <span class="math inline">\(M\)</span>. It estimates size at each null point and power at each alternative, as indicated by <code>measure</code>. Its Monte Carlo standard error (<code>mcse</code>) is <span class="math inline">\(\sqrt{\widehat r(1-\widehat r)/M}\)</span>. The column <code>survival_hat</code> gives the number of retained trajectories divided by the total number simulated.</p>
-<section id="reproducing-figure-8" class="level2">
-<h2 class="anchored" data-anchor-id="reproducing-figure-8">Reproducing Figure 8</h2>
-<p>Figure 8 shows the empirical null distribution of <code>Z_b2</code> at <span class="math inline">\((b_1,b_2,\mu)=(2.875,0,1)\)</span>. The plotting script reads <code>data/boundary_test_MLE.csv</code> and writes <code>figures/boundary_testing.pdf</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/fig08_plot_boundary_testing.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script writes one row per setting to <code>data/wald_summary.csv</code>. To display the results in the order and at the precision used in Table 1, run the following in R.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/wald_summary.csv"</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(tab, <span class="fu">data.frame</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">b1 =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, b1),</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">b2 =</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, b2),</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Survival =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, survival_hat),</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Rejections =</span> rejections,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Rejection rate</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, rate),</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">MCSE =</span> <span class="fu">sprintf</span>(<span class="st">"%.4f"</span>, mcse),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The survival fraction (<code>survival_hat</code>) is the number of retained trajectories divided by the total number simulated. The rejection rate <span class="math inline">\(\widehat r\)</span> (<code>rate</code>) is the number of rejections divided by <span class="math inline">\(M\)</span>. It estimates size at the two null points and power at the three alternatives. Its Monte Carlo standard error (<code>mcse</code>) is <span class="math inline">\(\sqrt{\widehat r(1-\widehat r)/M}\)</span>.</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->
@@ -460,7 +491,8 @@ data/test_b1_1.45_b2_0.60.csv</code></pre>
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -469,8 +501,69 @@ data/test_b1_1.45_b2_0.60.csv</code></pre>
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -484,6 +577,7 @@ data/test_b1_1.45_b2_0.60.csv</code></pre>
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -646,44 +740,54 @@ data/test_b1_1.45_b2_0.60.csv</code></pre>
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -781,6 +885,9 @@ data/test_b1_1.45_b2_0.60.csv</code></pre>
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 

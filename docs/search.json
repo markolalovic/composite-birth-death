@@ -4,21 +4,14 @@
     "href": "workflow/reproducibility.html",
     "title": "Reproducibility workflow",
     "section": "",
-    "text": "This page describes how to reproduce the simulations, estimates, figures and Wald test results for the running example."
-  },
-  {
-    "objectID": "workflow/reproducibility.html#reproducing-figure-8",
-    "href": "workflow/reproducibility.html#reproducing-figure-8",
-    "title": "Reproducibility workflow",
-    "section": "Reproducing Figure 8",
-    "text": "Reproducing Figure 8\nFigure 8 shows the empirical null distribution of Z_b2 at \\((b_1,b_2,\\mu)=(2.875,0,1)\\). The plotting script reads data/boundary_test_MLE.csv and writes figures/boundary_testing.pdf.\nRscript scripts/fig08_plot_boundary_testing.R"
+    "text": "This page describes how to reproduce the simulations, estimates, figures and Wald test results for the running example.\n\nThe repository is available at github.com/markolalovic/composite-birth-death.\n\n\nOverview\nR version 4.5.2 was used. The only non-base package required is dplyr (version 1.2.1 was used):\ninstall.packages(\"dplyr\")\nThe scripts also use the base package parallel. Plotting uses base R graphics only.\nThe workflow for Figures 3–7 and Table 1 has three steps.\n\nsimulate surviving trajectories and save sufficient statistics in data/simulated/\nsave the estimates and Wald test results in data/, including data/wald_summary.csv for Table 1\nsave Figures 3–7 as PDF files in figures/\n\nRun the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at \\(b_1=1.45\\) for the size and power study in Table 1. Skip this step if the required files are already in data/simulated/.\nRscript scripts/precompute_surviving_stats.R\nTo redraw Figures 4 and 7 from existing CSV files, run only the plotting scripts. To recompute the estimates, run scripts/compare_estimators_parallel.R once for Figures 4(a), 5 and 7. It reads all ten baseline files for \\(T=100,200,\\ldots,1000\\). Figure 4(b) also requires scripts/test_unc_mle_marked.R.\nTo run the full workflow, including simulation, estimation, testing and plotting, use the shell script.\n./reproduce_figures.sh\n\n\nFigure 3: surviving trajectory\nRun:\nRscript scripts/fig03_single_trajectory.R\nOutput:\nfigures/single_trajectory_base.pdf\nThis script simulates the SIS process on a complete hypergraph / complete simplicial complex with \\[\nN=100, \\qquad X_0=10, \\qquad T=100,\n\\] and \\[\nb_1=1.01, \\qquad b_2=3.70, \\qquad \\mu=1.\n\\]\nIt repeatedly simulates trajectories until one survives up to time \\(T=100\\), then plots the infected count over time.\n\n\nFigure 4: unconditional MLEs\nBoth panels use the same \\(200\\) trajectories conditioned on survival to \\(T=1000\\). Panel (a) uses the total birth counts \\(B_k=U_k+V_k\\). Panel (b) uses the pairwise and triadic birth counts \\(U_k\\) and \\(V_k\\) separately.\nThe file data/simulated/stats_baseline_T1000_M200.rds contains the sufficient statistics for both panels.\nCompute estimates:\nRscript scripts/compare_estimators_parallel.R\nRscript scripts/test_unc_mle_marked.R\nOutputs:\ndata/comparison_estimators_1000.csv\ndata/comparison_estimators_marked_1000.csv\nPlot:\nRscript scripts/fig04_plot_unconditional_mle.R\nOutputs:\nfigures/unconditional_mle_1000.pdf\nfigures/unconditional_mle_marked_1000.pdf\nThe black cross marks the true value \\((b_1,b_2)=(1.01,3.70)\\), the red circle the empirical mean and the black diamond the probability limit. The plotting script computes the probability limits from the model parameters. For \\(N=100\\) and \\(\\mu=1\\), the diamonds lie at approximately \\((1.0567,3.5046)\\) in panel (a) and \\((1.0152,3.7109)\\) in panel (b).\n\n\nFigures 5 and 6: \\(Q\\)-process MLEs\nFigures 5 and 6 use \\(200\\) trajectories conditioned to survive up to times \\(T=200,500,1000\\).\nRequired sufficient statistics:\ndata/simulated/stats_baseline_T200_M200.rds\ndata/simulated/stats_baseline_T500_M200.rds\ndata/simulated/stats_baseline_T1000_M200.rds\nCompute estimates:\nRscript scripts/compare_estimators_parallel.R\nRscript scripts/validate_mle_marked_parallel.R\nOutputs:\ndata/comparison_estimators_200.csv\ndata/comparison_estimators_500.csv\ndata/comparison_estimators_1000.csv\n\ndata/estimates_mle_marked_200.csv\ndata/estimates_mle_marked_500.csv\ndata/estimates_mle_marked_1000.csv\nThe comparison_estimators_{T}.csv files contain the unmarked \\(Q\\)-process MLE columns b1_mle, b2_mle, and mu_mle. The estimates_mle_marked_{T}.csv files contain the corresponding marked estimates.\nPlot:\nRscript scripts/fig05-06_plot_mle_consistency_panels.R\nOutputs:\nfigures/mle_consistency_unmarked_200.pdf\nfigures/mle_consistency_unmarked_500.pdf\nfigures/mle_consistency_unmarked_1000.pdf\n\nfigures/mle_consistency_marked_200.pdf\nfigures/mle_consistency_marked_500.pdf\nfigures/mle_consistency_marked_1000.pdf\n\n\nFigure 7: estimator comparison\nFigure 7 compares the sample means of the unconditional MLE and the \\(Q\\)-process MLE for unmarked births. At each \\(T=100,200,\\ldots,1000\\), both estimators use the same \\(200\\) trajectories conditioned on survival to \\(T\\). The dashed lines mark the true values \\(b_1=1.01\\) in panel (a) and \\(b_2=3.70\\) in panel (b).\nRequired sufficient statistics:\ndata/simulated/stats_baseline_T100_M200.rds\n...\ndata/simulated/stats_baseline_T1000_M200.rds\nCompute estimates:\nRscript scripts/compare_estimators_parallel.R\nOutputs:\ndata/comparison_estimators_100.csv\n...\ndata/comparison_estimators_1000.csv\nEach file contains one row per trajectory. The plotting script averages the \\(b_1\\) and \\(b_2\\) estimates separately for each horizon and estimator.\n\n\n\nEstimator\n\\(b_1\\)\n\\(b_2\\)\n\\(\\mu\\)\n\n\n\n\nUnconditional MLE\nb1_unc\nb2_unc\nmu_unc\n\n\n\\(Q\\)-process MLE\nb1_mle\nb2_mle\nmu_mle\n\n\n\nPlot:\nRscript scripts/fig07_plot_compare_estimators.R\nOutputs:\nfigures/comparison_estimator_means_a.pdf\nfigures/comparison_estimator_means_b.pdf\n\n\nTable 1: empirical size and power of the one-sided Wald test\nThe one-sided Wald test rejects \\(H_0:b_2=0\\) in favour of \\(H_1:b_2&gt;0\\) when \\(p_{2,T}&lt;0.05\\). Each setting uses \\(M=1000\\) independent trajectories of the original SIS process with \\(N=100\\), \\(X_0=10\\) and \\(\\mu=1\\), conditioned on survival up to \\(T=1000\\).\nThe test script reuses the original null dataset at \\(b_1=2.875\\) supplied with the repository. The other four datasets come from scripts/precompute_surviving_stats.R.\n\n\n\n\\(b_1\\)\n\\(b_2\\)\nEstimate\nRequired file in data/simulated/\n\n\n\n\n2.875\n0\nSize\nstats_null_T1000_M1000.rds\n\n\n1.45\n0\nSize\nstats_test_b1_1.45_b2_0.00_T1000_M1000.rds\n\n\n1.45\n0.2\nPower\nstats_test_b1_1.45_b2_0.20_T1000_M1000.rds\n\n\n1.45\n0.4\nPower\nstats_test_b1_1.45_b2_0.40_T1000_M1000.rds\n\n\n1.45\n0.6\nPower\nstats_test_b1_1.45_b2_0.60_T1000_M1000.rds\n\n\n\nRun the test for all five settings with a single command.\nRscript scripts/boundary_test_MLE_parallel.R\nFor each trajectory, the script fits the unmarked \\(Q\\)-process model and evaluates the Fisher information per unit time at the MLE. It records the estimates, the plug-in standard error se_b2, the Wald statistic Z_b2, the one-sided \\(p\\)-value p_b2 and the rejection indicator reject in the corresponding file.\ndata/boundary_test_MLE.csv\ndata/test_b1_1.45_b2_0.00.csv\ndata/test_b1_1.45_b2_0.20.csv\ndata/test_b1_1.45_b2_0.40.csv\ndata/test_b1_1.45_b2_0.60.csv\nThe script writes one row per setting to data/wald_summary.csv. To display the results in the order and at the precision used in Table 1, run the following in R.\ntab &lt;- read.csv(\"data/wald_summary.csv\")\nwith(tab, data.frame(\n  b1 = sprintf(\"%.3f\", b1),\n  b2 = sprintf(\"%.1f\", b2),\n  Survival = sprintf(\"%.3f\", survival_hat),\n  Rejections = rejections,\n  `Rejection rate` = sprintf(\"%.3f\", rate),\n  MCSE = sprintf(\"%.4f\", mcse),\n  check.names = FALSE\n))\nThe survival fraction (survival_hat) is the number of retained trajectories divided by the total number simulated. The rejection rate \\(\\widehat r\\) (rate) is the number of rejections divided by \\(M\\). It estimates size at the two null points and power at the three alternatives. Its Monte Carlo standard error (mcse) is \\(\\sqrt{\\widehat r(1-\\widehat r)/M}\\)."
   },
   {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Function documentation",
     "section": "",
-    "text": "This page documents the R functions for simulating a simplicial SIS process, estimating transmission and recovery rates, and testing for triadic transmission.\nSee Reproducibility for the scripts that generate the data and figures."
+    "text": "This page documents the R functions for simulating a simplicial SIS process, estimating transmission and recovery rates, and testing for triadic transmission.\nSee Reproducibility for the scripts that generate Figures 3–7 and the results in Table 1."
   },
   {
     "objectID": "index.html#perronfrobenius-decomposition-rpf.r",
@@ -40,6 +33,13 @@
     "title": "Function documentation",
     "section": "6.3 \\(Q\\)-process invariant distribution",
     "text": "6.3 \\(Q\\)-process invariant distribution\nThe function compute_pi(v, h) computes the invariant distribution of the \\(Q\\)-process, \\(\\pi_k = v_kh_k\\)."
+  },
+  {
+    "objectID": "index.html#figure-4-limits",
+    "href": "index.html#figure-4-limits",
+    "title": "Function documentation",
+    "section": "6.4 Probability limits for Figure 4",
+    "text": "6.4 Probability limits for Figure 4\nAt the true parameter, scripts/fig04_plot_unconditional_mle.R computes the limits of the sufficient statistics per unit time. The occupation fraction of state \\(k\\) converges to \\(\\pi_k\\). Each jump count from \\(k\\), divided by \\(T\\), converges to \\(\\pi_k\\) times the corresponding \\(Q\\)-process rate.\nThe script passes these limits (stats_inf) to fit_unc_mle_complete() and fit_unc_mle_marked_complete() to obtain the probability limits of the unmarked and marked unconditional MLEs, respectively."
   },
   {
     "objectID": "index.html#tilt-objects",
@@ -67,7 +67,7 @@
     "href": "index.html#mle-fit",
     "title": "Function documentation",
     "section": "9.4 MLE fit",
-    "text": "9.4 MLE fit\nThe function fit_mle_complete(stats, N, init) maximises loglik_mle_complete() over \\((b_1,b_2,\\mu)\\) using optim().\nThe returned list includes par_hat, loglik, score, convergence and the raw optim object."
+    "text": "9.4 MLE fit\nThe function fit_mle_complete(stats, N, init) maximises loglik_mle_complete() over \\((b_1,b_2,\\mu)\\) using optim(). In scripts/compare_estimators_parallel.R, the starting value is the unconditional MLE from the same trajectory.\nThe returned list includes par_hat, loglik, score, convergence and the raw optim object."
   },
   {
     "objectID": "index.html#conditional-log-likelihood-1",
@@ -91,80 +91,38 @@
     "text": "10.3 MLE fit\nThe function fit_mle_marked_complete(stats, N, init) maximises loglik_mle_marked_complete() over strictly positive \\(b_1\\), \\(b_2\\) and \\(\\mu\\). The fit returns par_hat, loglik, score, convergence and the raw optim object."
   },
   {
-    "objectID": "index.html#working-score",
-    "href": "index.html#working-score",
-    "title": "Function documentation",
-    "section": "11.1 Working score",
-    "text": "11.1 Working score\nThe function score_qmle_complete(par, stats, N) evaluates the QMLE working score. It uses \\(T_k\\), \\(B_k\\), and \\(D_k\\), and recomputes the \\(Q\\)-process tilt factors at the current parameter value."
-  },
-  {
-    "objectID": "index.html#numerical-jacobian",
-    "href": "index.html#numerical-jacobian",
-    "title": "Function documentation",
-    "section": "11.2 Numerical Jacobian",
-    "text": "11.2 Numerical Jacobian\nThe function jacobian_beta_qmle_complete(par, stats, N, eps) computes a numerical Jacobian for the birth-score block in \\((b_1,b_2)\\). This is used by the block-Newton iteration in fit_qmle_complete()."
-  },
-  {
-    "objectID": "index.html#score-norm",
-    "href": "index.html#score-norm",
-    "title": "Function documentation",
-    "section": "11.3 Score norm",
-    "text": "11.3 Score norm\nThe function qmle_score_norm_complete(par, stats, N) computes the squared norm of the working score. It is used for diagnostics."
-  },
-  {
-    "objectID": "index.html#qmle-fit",
-    "href": "index.html#qmle-fit",
-    "title": "Function documentation",
-    "section": "11.4 QMLE fit",
-    "text": "11.4 QMLE fit\nThe function fit_qmle_complete(stats, N, init) repeats four steps.\n\nEvaluate the working score.\nUpdate \\((b_1,b_2)\\) by a Newton step using the numerical Jacobian.\nRecompute \\(R^{-}\\) at the updated birth parameters and update \\(\\mu\\) in closed form.\nEvaluate the working score at the new parameter vector.\n\nThe fit returns par_hat, score, converged, iterations, and trace."
-  },
-  {
     "objectID": "index.html#score-weights",
     "href": "index.html#score-weights",
     "title": "Function documentation",
-    "section": "12.1 Score weights",
-    "text": "12.1 Score weights\nThe function compute_full_score_weights_complete(par, N, eps) computes the full score weights for births and deaths.\nThe matrices G_plus and G_minus contain the gradients of the log birth and death rates of the \\(Q\\)-process. The weights include the terms \\[\n\\nabla_\\theta \\log R^{+}(k), \\qquad\n\\nabla_\\theta \\log R^{-}(k).\n\\]"
+    "section": "11.1 Score weights",
+    "text": "11.1 Score weights\nThe function compute_full_score_weights_complete(par, N, eps) computes the full score weights for births and deaths.\nThe matrices G_plus and G_minus contain the gradients of the log birth and death rates of the \\(Q\\)-process. The weights include the terms \\[\n\\nabla_\\theta \\log R^{+}(k), \\qquad\n\\nabla_\\theta \\log R^{-}(k).\n\\]"
   },
   {
     "objectID": "index.html#fisher-information",
     "href": "index.html#fisher-information",
     "title": "Function documentation",
-    "section": "12.2 Fisher information",
-    "text": "12.2 Fisher information\nThe function compute_fisher_complete(par, N, eps) computes the Fisher information per unit time \\[\n\\mathcal I(\\theta) =\n\\sum_{k=1}^{N-1}\n\\pi_k \\widetilde\\lambda_k\nG^{+}_k(G^{+}_k)^\\top\n+\n\\sum_{k=2}^{N}\n\\pi_k \\widetilde\\mu_k\nG^{-}_k(G^{-}_k)^\\top.\n\\] Here \\(\\pi_k\\) is the invariant distribution of the \\(Q\\)-process, and \\[\n\\widetilde\\lambda_k=\\lambda_k(b)R^{+}(k),\n\\qquad\n\\widetilde\\mu_k=\\mu k R^{-}(k).\n\\]\nThe matrix is symmetrised before being returned."
+    "section": "11.2 Fisher information",
+    "text": "11.2 Fisher information\nThe function compute_fisher_complete(par, N, eps) computes the Fisher information per unit time \\[\n\\mathcal I(\\theta) =\n\\sum_{k=1}^{N-1}\n\\pi_k \\widetilde\\lambda_k\nG^{+}_k(G^{+}_k)^\\top\n+\n\\sum_{k=2}^{N}\n\\pi_k \\widetilde\\mu_k\nG^{-}_k(G^{-}_k)^\\top.\n\\] Here \\(\\pi_k\\) is the invariant distribution of the \\(Q\\)-process, and \\[\n\\widetilde\\lambda_k=\\lambda_k(b)R^{+}(k),\n\\qquad\n\\widetilde\\mu_k=\\mu k R^{-}(k).\n\\]\nThe matrix is symmetrised before being returned."
   },
   {
     "objectID": "index.html#covariance-matrix",
     "href": "index.html#covariance-matrix",
     "title": "Function documentation",
-    "section": "12.3 Covariance matrix",
-    "text": "12.3 Covariance matrix\nWith the default ridge = 0, vcov_mle_complete(par_hat, stats, N, eps, ridge) computes \\[\n\\widehat{\\mathrm{Var}}(\\widetilde\\theta_T)\n=\\frac{1}{T}\\mathcal I(\\widetilde\\theta_T)^{-1},\n\\qquad T=\\sum_{k=0}^N T_k.\n\\]\nThe returned list contains the estimated covariance matrix (vcov) and the Fisher information per unit time (fisher). A positive ridge adds that amount to the diagonal of the information matrix before inversion."
+    "section": "11.3 Covariance matrix",
+    "text": "11.3 Covariance matrix\nWith the default ridge = 0, vcov_mle_complete(par_hat, stats, N, eps, ridge) computes \\[\n\\widehat{\\mathrm{Var}}(\\widetilde\\theta_T)\n=\\frac{1}{T}\\mathcal I(\\widetilde\\theta_T)^{-1},\n\\qquad T=\\sum_{k=0}^N T_k.\n\\]\nThe returned list contains the estimated covariance matrix (vcov) and the Fisher information per unit time (fisher). A positive ridge adds that amount to the diagonal of the information matrix before inversion."
   },
   {
     "objectID": "index.html#standard-errors",
     "href": "index.html#standard-errors",
     "title": "Function documentation",
-    "section": "12.4 Standard errors",
-    "text": "12.4 Standard errors\nThe function se_mle_complete(par_hat, stats, N, eps, ridge) returns the square roots of the diagonal entries of the estimated covariance matrix."
+    "section": "11.4 Standard errors",
+    "text": "11.4 Standard errors\nThe function se_mle_complete(par_hat, stats, N, eps, ridge) returns the square roots of the diagonal entries of the estimated covariance matrix."
   },
   {
     "objectID": "index.html#one-sided-wald-test",
     "href": "index.html#one-sided-wald-test",
     "title": "Function documentation",
-    "section": "12.5 One-sided Wald test",
-    "text": "12.5 One-sided Wald test\nThe script scripts/boundary_test_MLE_parallel.R tests \\(H_0:b_2=0\\) against \\(H_1:b_2&gt;0\\). It evaluates the Fisher information per unit time at the unmarked \\(Q\\)-process MLE, \\(\\widehat{\\mathcal I}_T=\\mathcal I(\\widetilde\\theta_T)\\).\nWhen \\(\\widehat{\\mathcal I}_T\\) is positive definite, the script inverts the full matrix to account for estimation of \\(b_1\\) and \\(\\mu\\). The standard error, test statistic and one-sided \\(p\\)-value are \\[\n\\widehat{\\mathrm{se}}(\\widetilde b_{2,T})\n=\\sqrt{\\frac{(\\widehat{\\mathcal I}_T^{-1})_{22}}{T}},\n\\qquad\nZ_{2,T}=\\frac{\\widetilde b_{2,T}}{\\widehat{\\mathrm{se}}(\\widetilde b_{2,T})},\n\\qquad\np_{2,T}=1-\\Phi(Z_{2,T}).\n\\] Here \\(\\Phi\\) is the standard normal distribution function. If \\(\\widehat{\\mathcal I}_T\\) fails to be positive definite, the script sets \\(Z_{2,T}=0\\) and \\(p_{2,T}=1\\). The test rejects when \\(p_{2,T}&lt;\\alpha\\), with \\(\\alpha=0.05\\) in the simulations.\nFor each parameter setting, data/wald_summary.csv reports the rejection frequency \\(\\widehat r\\) among \\(M\\) surviving trajectories (rate) and its Monte Carlo standard error \\(\\sqrt{\\widehat r(1-\\widehat r)/M}\\) (mcse). The column measure identifies empirical size at the specified null point (\\(b_2=0\\)) or power at the specified alternative (\\(b_2&gt;0\\))."
-  },
-  {
-    "objectID": "index.html#marked-births",
-    "href": "index.html#marked-births",
-    "title": "Function documentation",
-    "section": "13.1 Marked births",
-    "text": "13.1 Marked births\nThe function fit_qem_marked_complete(stats, N, init, max_iter, tol) implements the fixed-point algorithm when birth marks are observed.\nAt iteration \\(m\\), the algorithm computes the current tilt factors from \\[\n\\theta^{(m)}=(b_1^{(m)},b_2^{(m)},\\mu^{(m)}).\n\\] It then updates \\[\nb_1^{(m+1)} =\n\\frac{\\sum_{k=1}^{N-1} U_k}\n{\\sum_{k=1}^{N-1}T_k\\phi_1(k,N)R^{+,(m)}(k)},\n\\] \\[\nb_2^{(m+1)} =\n\\frac{\\sum_{k=1}^{N-1} V_k}\n{\\sum_{k=1}^{N-1}T_k\\phi_2(k,N)R^{+,(m)}(k)},\n\\] and \\[\n\\mu^{(m+1)} =\n\\frac{\\sum_{k=2}^{N} D_k}\n{\\sum_{k=2}^{N}T_k r(k)R^{-,(m)}(k)}.\n\\]\nThe algorithm repeats these steps until the stopping criterion is met or the maximum number of iterations is reached."
-  },
-  {
-    "objectID": "index.html#unmarked-births",
-    "href": "index.html#unmarked-births",
-    "title": "Function documentation",
-    "section": "13.2 Unmarked births",
-    "text": "13.2 Unmarked births\nThe function fit_qem_unmarked_complete(stats, N, init, max_iter, tol) implements the fixed-point algorithm when birth marks are unobserved.\nAt iteration \\(m\\), the algorithm allocates the \\(B_k\\) births from state \\(k\\) to the two transmission mechanisms in proportion to their current rates. The allocation probabilities are \\[\n\\begin{aligned}\np_1^{(m)}(k) &=\n\\frac{b_1^{(m)}\\phi_1(k)}\n{b_1^{(m)}\\phi_1(k)+b_2^{(m)}\\phi_2(k)}, \\\\[0.5em]\np_2^{(m)}(k) &=\n\\frac{b_2^{(m)}\\phi_2(k)}\n{b_1^{(m)}\\phi_1(k)+b_2^{(m)}\\phi_2(k)}.\n\\end{aligned}\n\\]\nThe common factor \\(R^+(k)\\) cancels in these ratios, since it multiplies every birth mechanism at the same state. Thus the E-step does not involve the tilt factor. The imputed total birth counts are \\[\n\\widehat U^{(m)} = \\sum_{k=1}^{N-1} B_k p_1^{(m)}(k), \\qquad\n\\widehat V^{(m)} = \\sum_{k=1}^{N-1} B_k p_2^{(m)}(k).\n\\]\nThe M-step uses the tilted exposure denominators. After computing the current tilt factors \\(R^{+,(m)}\\) and \\(R^{-,(m)}\\), the updates are \\[\nb_1^{(m+1)} =\n\\frac{\\widehat U^{(m)}}\n{\\sum_{k=1}^{N-1} T_k \\phi_1(k) R^{+,(m)}(k)},\n\\]\n\\[\nb_2^{(m+1)} =\n\\frac{\\widehat V^{(m)}}\n{\\sum_{k=1}^{N-1} T_k \\phi_2(k) R^{+,(m)}(k)},\n\\]\nand \\[\n\\mu^{(m+1)} =\n\\frac{\\sum_{k=2}^{N} D_k}\n{\\sum_{k=2}^{N} T_k k R^{-,(m)}(k)}.\n\\]\nThe allocation probabilities change with the birth parameters and are recomputed at each iteration.\nThe script scripts/check_qem_estimators.R compares the unmarked fixed-point estimates with the QMLE and the marked fixed-point estimates with the marked \\(Q\\)-process MLE."
+    "section": "11.5 One-sided Wald test",
+    "text": "11.5 One-sided Wald test\nThe script scripts/boundary_test_MLE_parallel.R tests \\(H_0:b_2=0\\) against \\(H_1:b_2&gt;0\\). It evaluates the Fisher information per unit time at the unmarked \\(Q\\)-process MLE, \\(\\widehat{\\mathcal I}_T=\\mathcal I(\\widetilde\\theta_T)\\).\nWhen \\(\\widehat{\\mathcal I}_T\\) is positive definite, the script inverts the full matrix to account for estimation of \\(b_1\\) and \\(\\mu\\). The standard error, test statistic and one-sided \\(p\\)-value are \\[\n\\widehat{\\mathrm{se}}(\\widetilde b_{2,T})\n=\\sqrt{\\frac{(\\widehat{\\mathcal I}_T^{-1})_{22}}{T}},\n\\qquad\nZ_{2,T}=\\frac{\\widetilde b_{2,T}}{\\widehat{\\mathrm{se}}(\\widetilde b_{2,T})},\n\\qquad\np_{2,T}=1-\\Phi(Z_{2,T}).\n\\] Here \\(\\Phi\\) is the standard normal distribution function. If \\(\\widehat{\\mathcal I}_T\\) fails to be positive definite, the script sets \\(Z_{2,T}=0\\) and \\(p_{2,T}=1\\). The test rejects when \\(p_{2,T}&lt;\\alpha\\), with \\(\\alpha=0.05\\) in the simulations.\nThe script writes the results for Table 1 to data/wald_summary.csv. For each parameter setting, it reports the rejection frequency \\(\\widehat r\\) among \\(M\\) surviving trajectories (rate) and its Monte Carlo standard error \\(\\sqrt{\\widehat r(1-\\widehat r)/M}\\) (mcse). The column measure identifies empirical size at the specified null point (\\(b_2=0\\)) or power at the specified alternative (\\(b_2&gt;0\\))."
   }
 ]
