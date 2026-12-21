@@ -21,17 +21,19 @@ install.packages("dplyr")
 
 The scripts also use the base package `parallel`. Plotting uses base R graphics only.
 
-The workflow for Figures 3–8 and the size and power study has three steps.
+The workflow for Figures 3–7 and Table 1 has three steps.
 
 1. simulate surviving trajectories and save sufficient statistics in `data/simulated/`
-2. compute the estimates and Wald test results and save them as CSV files in `data/`
-3. generate figures from CSV files and save them in PDF in `figures/`
+2. save the estimates and Wald test results in `data/`, including `data/wald_summary.csv` for Table 1
+3. save Figures 3–7 as PDF files in `figures/`
 
-Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at $b_1=1.45$ for the [size and power study](#figure-8-boundary-test). Skip this step if the required files are already in `data/simulated/`.
+Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at $b_1=1.45$ for the [size and power study in Table 1](#table-1-size-and-power). Skip this step if the required files are already in `data/simulated/`.
 
 ```bash
 Rscript scripts/precompute_surviving_stats.R
 ```
+
+To redraw Figures 4 and 7 from existing CSV files, run only the plotting scripts. To recompute the estimates, run `scripts/compare_estimators_parallel.R` once for Figures 4(a), 5 and 7. It reads all ten baseline files for $T=100,200,\ldots,1000$. Figure 4(b) also requires `scripts/test_unc_mle_marked.R`.
 
 To run the full workflow, including simulation, estimation, testing and plotting, use the shell script.
 
@@ -64,12 +66,10 @@ It repeatedly simulates trajectories until one survives up to time $T=100$, then
 
 
 # Figure 4: unconditional MLEs
-Figure 4 uses $200$ trajectories conditioned to survive up to time $T=1000$.
 
-Required sufficient statistics:
-```text
-data/simulated/stats_baseline_T1000_M200.rds
-```
+Both panels use the same $200$ trajectories conditioned on survival to $T=1000$. Panel (a) uses the total birth counts $B_k=U_k+V_k$. Panel (b) uses the pairwise and triadic birth counts $U_k$ and $V_k$ separately.
+
+The file `data/simulated/stats_baseline_T1000_M200.rds` contains the sufficient statistics for both panels.
 
 Compute estimates:
 ```bash
@@ -94,10 +94,11 @@ figures/unconditional_mle_1000.pdf
 figures/unconditional_mle_marked_1000.pdf
 ```
 
-The unmarked panel uses total birth counts $B_k = U_k + V_k$. The marked panel uses $U_k$ and $V_k$ separately.
+The black cross marks the true value $(b_1,b_2)=(1.01,3.70)$, the red circle the empirical mean and the black diamond the probability limit. The plotting script [computes the probability limits](../index.qmd#figure-4-limits) from the model parameters. For $N=100$ and $\mu=1$, the diamonds lie at approximately $(1.0567,3.5046)$ in panel (a) and $(1.0152,3.7109)$ in panel (b).
 
 
-# Figures 5 and 6: conditional MLEs
+# Figures 5 and 6: $Q$-process MLEs {#figures-5-and-6-conditional-mles}
+
 Figures 5 and 6 use $200$ trajectories conditioned to survive up to times $T=200,500,1000$.
 
 Required sufficient statistics:
@@ -124,7 +125,7 @@ data/estimates_mle_marked_500.csv
 data/estimates_mle_marked_1000.csv
 ```
 
-The `comparison_estimators_{T}.csv` files contain the unmarked conditional MLE columns `b1_mle`, `b2_mle`, and `mu_mle`. The `estimates_mle_marked_{T}.csv` files contain the corresponding marked estimates.
+The `comparison_estimators_{T}.csv` files contain the unmarked $Q$-process MLE columns `b1_mle`, `b2_mle`, and `mu_mle`. The `estimates_mle_marked_{T}.csv` files contain the corresponding marked estimates.
 
 Plot:
 ```bash
@@ -144,7 +145,8 @@ figures/mle_consistency_marked_1000.pdf
 
 
 # Figure 7: estimator comparison
-Figure 7 uses $200$ trajectories conditioned to survive up to times $T=100,200,\dots,1000$.
+
+Figure 7 compares the sample means of the unconditional MLE and the $Q$-process MLE for unmarked births. At each $T=100,200,\ldots,1000$, both estimators use the same $200$ trajectories conditioned on survival to $T$. The dashed lines mark the true values $b_1=1.01$ in panel (a) and $b_2=3.70$ in panel (b).
 
 Required sufficient statistics:
 ```text
@@ -165,12 +167,12 @@ data/comparison_estimators_100.csv
 data/comparison_estimators_1000.csv
 ```
 
-Files contain the unconditional MLE, conditional MLE, and QMLE columns:
-```text
-b1_unc,  b2_unc,  mu_unc
-b1_mle,  b2_mle,  mu_mle
-b1_qmle, b2_qmle, mu_qmle
-```
+Each file contains one row per trajectory. The plotting script averages the $b_1$ and $b_2$ estimates separately for each horizon and estimator.
+
+| Estimator | $b_1$ | $b_2$ | $\mu$ |
+| --- | --- | --- | --- |
+| Unconditional MLE | `b1_unc` | `b2_unc` | `mu_unc` |
+| $Q$-process MLE | `b1_mle` | `b2_mle` | `mu_mle` |
 
 Plot:
 ```bash
@@ -184,7 +186,7 @@ figures/comparison_estimator_means_b.pdf
 ```
 
 
-# Figure 8 and the size and power study {#figure-8-boundary-test}
+# Table 1: empirical size and power of the one-sided Wald test {#table-1-size-and-power}
 
 The [one-sided Wald test](../index.qmd#one-sided-wald-test) rejects $H_0:b_2=0$ in favour of $H_1:b_2>0$ when $p_{2,T}<0.05$. Each setting uses $M=1000$ independent trajectories of the original SIS process with $N=100$, $X_0=10$ and $\mu=1$, conditioned on survival up to $T=1000$.
 
@@ -214,12 +216,19 @@ data/test_b1_1.45_b2_0.40.csv
 data/test_b1_1.45_b2_0.60.csv
 ```
 
-The file `data/wald_summary.csv` contains one row per setting. The rejection frequency $\widehat r$ (`rate`) is the number of rejections (`rejections`) divided by $M$. It estimates size at each null point and power at each alternative, as indicated by `measure`. Its Monte Carlo standard error (`mcse`) is $\sqrt{\widehat r(1-\widehat r)/M}$. The column `survival_hat` gives the number of retained trajectories divided by the total number simulated.
+The script writes one row per setting to `data/wald_summary.csv`. To display the results in the order and at the precision used in Table 1, run the following in R.
 
-## Reproducing Figure 8
-
-Figure 8 shows the empirical null distribution of `Z_b2` at $(b_1,b_2,\mu)=(2.875,0,1)$. The plotting script reads `data/boundary_test_MLE.csv` and writes `figures/boundary_testing.pdf`.
-
-```bash
-Rscript scripts/fig08_plot_boundary_testing.R
+```r
+tab <- read.csv("data/wald_summary.csv")
+with(tab, data.frame(
+  b1 = sprintf("%.3f", b1),
+  b2 = sprintf("%.1f", b2),
+  Survival = sprintf("%.3f", survival_hat),
+  Rejections = rejections,
+  `Rejection rate` = sprintf("%.3f", rate),
+  MCSE = sprintf("%.4f", mcse),
+  check.names = FALSE
+))
 ```
+
+The survival fraction (`survival_hat`) is the number of retained trajectories divided by the total number simulated. The rejection rate $\widehat r$ (`rate`) is the number of rejections divided by $M$. It estimates size at the two null points and power at the three alternatives. Its Monte Carlo standard error (`mcse`) is $\sqrt{\widehat r(1-\widehat r)/M}$.

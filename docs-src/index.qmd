@@ -11,7 +11,7 @@ This page documents the R functions for simulating a simplicial SIS process, est
 The repository is available at [github.com/markolalovic/composite-birth-death](https://github.com/markolalovic/composite-birth-death).
 :::
 
-See [Reproducibility](workflow/reproducibility.qmd) for the scripts that generate the data and figures.
+See [Reproducibility](workflow/reproducibility.qmd) for the scripts that generate Figures 3–7 and the results in Table 1.
 
 # Overview
 
@@ -43,14 +43,12 @@ theta <- c(b1 = 1.45, b2 = 0, mu = 1)
 | `R/01_rates.R` | Structural functions and transition rates | Simulation and inference |
 | `R/02_simulation.R` | Gillespie simulation of the original process | Sample paths and Figure 3 |
 | `R/03_path_statistics.R` | Occupation times and jump counts | Input to the estimators |
-| `R/generator.R`, `R/pf.R` | Killed generator, Perron–Frobenius eigenvectors, Doob ratios and invariant distribution | $Q$-process calculations |
+| `R/generator.R`, `R/pf.R` | Killed generator, Perron–Frobenius eigenvectors, Doob ratios and invariant distribution | $Q$-process calculations and probability limits in Figure 4 |
 | `R/unc_mle.R` | Unmarked unconditional MLE | Figures 4(a) and 7 |
 | `R/unc_mle_marked.R` | Marked unconditional MLE | Figure 4(b) |
-| `R/mle.R` | Unmarked $Q$-process likelihood, score and MLE | Figures 5, 7 and 8 |
+| `R/mle.R` | Unmarked $Q$-process likelihood, score and MLE | Figures 5 and 7, Table 1 |
 | `R/mle_marked.R` | Marked $Q$-process likelihood, score and MLE | Figure 6 |
-| `R/fisher.R` | Fisher information per unit time, covariance and standard errors | [Wald test](#one-sided-wald-test) for Figure 8 and the size and power study |
-| `R/qmle.R` | Unmarked quasi-MLE | Estimator comparisons |
-| `R/qem.R` | Fixed-point algorithms for the marked and unmarked working scores | Algorithm checks |
+| `R/fisher.R` | Fisher information per unit time, covariance and standard errors | [One-sided Wald test](#one-sided-wald-test) for Table 1 |
 
 # Model rates
 
@@ -175,9 +173,15 @@ We have $h(0) = 0$, so $R^{-}(1) = 0$. The value $R^{+}(N)$ is undefined, since 
 
 The function `compute_pi(v, h)` computes the invariant distribution of the $Q$-process, $\pi_k = v_kh_k$.
 
+## Probability limits for Figure 4 {#figure-4-limits}
+
+At the true parameter, `scripts/fig04_plot_unconditional_mle.R` computes the limits of the sufficient statistics per unit time. The occupation fraction of state $k$ converges to $\pi_k$. Each jump count from $k$, divided by $T$, converges to $\pi_k$ times the corresponding $Q$-process rate.
+
+The script passes these limits (`stats_inf`) to `fit_unc_mle_complete()` and `fit_unc_mle_marked_complete()` to obtain the probability limits of the unmarked and marked unconditional MLEs, respectively.
+
 # Unmarked unconditional MLE
 
-The file `R/unc_mle.R` computes the naive unconditional MLE when birth marks are not used.
+The file `R/unc_mle.R` computes the unconditional MLE when birth marks are not used.
 
 The function `fit_unc_mle_complete(stats, N, init)` uses the sufficient statistics $T_k$, $B_k$, and $D_k$, where $B_k=U_k+V_k$ is the total number of births from state $k$.
 
@@ -199,7 +203,7 @@ The list returned by `fit_unc_mle_complete()` includes `par_hat`, `loglik`, `sco
 
 # Marked unconditional MLE
 
-The file `R/unc_mle_marked.R` computes the naive unconditional MLE when birth marks are observed.
+The file `R/unc_mle_marked.R` computes the unconditional MLE when birth marks are observed.
 
 The function `fit_unc_mle_marked_complete(stats, N)` uses $T_k$, $U_k$, $V_k$, and $D_k$. Observing the birth mechanism for each infection yields separate closed-form estimates.
 $$
@@ -275,7 +279,7 @@ The function `score_mle_complete(par, stats, N, eps)` evaluates the score $\nabl
 
 ## MLE fit
 
-The function `fit_mle_complete(stats, N, init)` maximises `loglik_mle_complete()` over $(b_1,b_2,\mu)$ using `optim()`.
+The function `fit_mle_complete(stats, N, init)` maximises `loglik_mle_complete()` over $(b_1,b_2,\mu)$ using `optim()`. In `scripts/compare_estimators_parallel.R`, the starting value is the unconditional MLE from the same trajectory.
 
 The returned list includes `par_hat`, `loglik`, `score`, `convergence` and the raw `optim` object.
 
@@ -330,50 +334,6 @@ The function `score_mle_marked_complete(par, stats, N, eps)` evaluates the marke
 ## MLE fit
 
 The function `fit_mle_marked_complete(stats, N, init)` maximises `loglik_mle_marked_complete()` over strictly positive $b_1$, $b_2$ and $\mu$. The fit returns `par_hat`, `loglik`, `score`, `convergence` and the raw `optim` object.
-
-# QMLE for unmarked births
-
-The file `R/qmle.R` implements the quasi-MLE for unmarked births.
-
-The working score treats the Doob ratios as fixed when differentiating the $Q$-process log-likelihood. It omits the terms involving
-$$
-\nabla_\theta \log R^{+}(k), \qquad
-\nabla_\theta \log R^{-}(k).
-$$
-
-The compensators retain the tilted rates.
-
-For unmarked births, the observed birth count is $B_k=U_k+V_k$. The working birth score uses
-$$
-\frac{\partial}{\partial b_1}\log\lambda_k(b)=
-\frac{\phi_1(k,N)}{\lambda_k(b)},
-\qquad
-\frac{\partial}{\partial b_2}\log\lambda_k(b)=
-\frac{\phi_2(k,N)}{\lambda_k(b)}.
-$$
-
-## Working score
-
-The function `score_qmle_complete(par, stats, N)` evaluates the QMLE working score. It uses $T_k$, $B_k$, and $D_k$, and recomputes the $Q$-process tilt factors at the current parameter value.
-
-## Numerical Jacobian
-
-The function `jacobian_beta_qmle_complete(par, stats, N, eps)` computes a numerical Jacobian for the birth-score block in $(b_1,b_2)$. This is used by the block-Newton iteration in `fit_qmle_complete()`.
-
-## Score norm
-
-The function `qmle_score_norm_complete(par, stats, N)` computes the squared norm of the working score. It is used for diagnostics.
-
-## QMLE fit
-
-The function `fit_qmle_complete(stats, N, init)` repeats four steps.
-
-1. Evaluate the working score.
-2. Update $(b_1,b_2)$ by a Newton step using the numerical Jacobian.
-3. Recompute $R^{-}$ at the updated birth parameters and update $\mu$ in closed form.
-4. Evaluate the working score at the new parameter vector.
-
-The fit returns `par_hat`, `score`, `converged`, `iterations`, and `trace`.
 
 # Fisher information and covariance
 
@@ -441,84 +401,4 @@ p_{2,T}=1-\Phi(Z_{2,T}).
 $$
 Here $\Phi$ is the standard normal distribution function. If $\widehat{\mathcal I}_T$ fails to be positive definite, the script sets $Z_{2,T}=0$ and $p_{2,T}=1$. The test rejects when $p_{2,T}<\alpha$, with $\alpha=0.05$ in the simulations.
 
-For each parameter setting, `data/wald_summary.csv` reports the rejection frequency $\widehat r$ among $M$ surviving trajectories (`rate`) and its Monte Carlo standard error $\sqrt{\widehat r(1-\widehat r)/M}$ (`mcse`). The column `measure` identifies empirical size at the specified null point ($b_2=0$) or power at the specified alternative ($b_2>0$).
-
-# Q-EM and working-score algorithms
-
-The file `R/qem.R` implements fixed-point iterations for the working scores. Each update holds the tilt factors fixed and the next iteration recomputes them at the updated parameter values.
-
-The function `compute_q_tilt_complete(par, N)` computes the current Doob-$h$ tilt factors $R^{+}(k)$ and $R^{-}(k)$.
-
-## Marked births
-
-The function `fit_qem_marked_complete(stats, N, init, max_iter, tol)` implements the fixed-point algorithm when birth marks are observed.
-
-At iteration $m$, the algorithm computes the current tilt factors from
-$$
-\theta^{(m)}=(b_1^{(m)},b_2^{(m)},\mu^{(m)}).
-$$
-It then updates
-$$
-b_1^{(m+1)} =
-\frac{\sum_{k=1}^{N-1} U_k}
-{\sum_{k=1}^{N-1}T_k\phi_1(k,N)R^{+,(m)}(k)},
-$$
-$$
-b_2^{(m+1)} =
-\frac{\sum_{k=1}^{N-1} V_k}
-{\sum_{k=1}^{N-1}T_k\phi_2(k,N)R^{+,(m)}(k)},
-$$
-and
-$$
-\mu^{(m+1)} =
-\frac{\sum_{k=2}^{N} D_k}
-{\sum_{k=2}^{N}T_k r(k)R^{-,(m)}(k)}.
-$$
-
-The algorithm repeats these steps until the stopping criterion is met or the maximum number of iterations is reached.
-
-## Unmarked births
-
-The function `fit_qem_unmarked_complete(stats, N, init, max_iter, tol)` implements the fixed-point algorithm when birth marks are unobserved.
-
-At iteration $m$, the algorithm allocates the $B_k$ births from state $k$ to the two transmission mechanisms in proportion to their current rates. The allocation probabilities are
-$$
-\begin{aligned}
-p_1^{(m)}(k) &=
-\frac{b_1^{(m)}\phi_1(k)}
-{b_1^{(m)}\phi_1(k)+b_2^{(m)}\phi_2(k)}, \\[0.5em]
-p_2^{(m)}(k) &=
-\frac{b_2^{(m)}\phi_2(k)}
-{b_1^{(m)}\phi_1(k)+b_2^{(m)}\phi_2(k)}.
-\end{aligned}
-$$
-
-The common factor $R^+(k)$ cancels in these ratios, since it multiplies every birth mechanism at the same state. Thus the E-step does not involve the tilt factor. The imputed total birth counts are
-$$
-\widehat U^{(m)} = \sum_{k=1}^{N-1} B_k p_1^{(m)}(k), \qquad
-\widehat V^{(m)} = \sum_{k=1}^{N-1} B_k p_2^{(m)}(k).
-$$
-
-The M-step uses the tilted exposure denominators. After computing the current tilt factors $R^{+,(m)}$ and $R^{-,(m)}$, the updates are
-$$
-b_1^{(m+1)} =
-\frac{\widehat U^{(m)}}
-{\sum_{k=1}^{N-1} T_k \phi_1(k) R^{+,(m)}(k)},
-$$
-
-$$
-b_2^{(m+1)} =
-\frac{\widehat V^{(m)}}
-{\sum_{k=1}^{N-1} T_k \phi_2(k) R^{+,(m)}(k)},
-$$
-
-and
-$$
-\mu^{(m+1)} =
-\frac{\sum_{k=2}^{N} D_k}
-{\sum_{k=2}^{N} T_k k R^{-,(m)}(k)}.
-$$
-
-The allocation probabilities change with the birth parameters and are recomputed at each iteration.
-
-The script `scripts/check_qem_estimators.R` compares the unmarked fixed-point estimates with the QMLE and the marked fixed-point estimates with the marked $Q$-process MLE.
+The script writes the results for [Table 1](workflow/reproducibility.qmd#table-1-size-and-power) to `data/wald_summary.csv`. For each parameter setting, it reports the rejection frequency $\widehat r$ among $M$ surviving trajectories (`rate`) and its Monte Carlo standard error $\sqrt{\widehat r(1-\widehat r)/M}$ (`mcse`). The column `measure` identifies empirical size at the specified null point ($b_2=0$) or power at the specified alternative ($b_2>0$).
