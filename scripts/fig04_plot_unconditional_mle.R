@@ -2,9 +2,8 @@
 #
 # Plot Figure 4.
 #
-# This script generates the two scatter-plot panels showing naive
-# unconditional MLEs computed from 200 trajectories of the complete-graph
-# simplicial SIS model process conditioned to survive up to T = 1000.
+# Unconditional MLEs from 200 trajectories of the simplicial SIS model
+# conditioned on survival to T = 1000, and their probability limits.
 #
 # Output:
 #   figures/unconditional_mle_1000.pdf
@@ -14,16 +13,38 @@
 #   data/comparison_estimators_1000.csv
 #   data/comparison_estimators_marked_1000.csv
 #
-# The first input file contains unconditional MLEs. 
-# The second contains unconditional MLEs computed with observed birth marks.
-#
-# Both files must contain columns b1_unc and b2_unc,
-# in the scaled coordinates b1 = N beta1 and b2 = N^2 beta2.
-#
-# TODO: add the script that generates these two input files.
-# 
+# Both files use the scaled coordinates b1 = N beta1 and b2 = N^2 beta2.
 
+source("R/01_rates.R")
+source("R/generator.R")
+source("R/pf.R")
+source("R/unc_mle.R")
+source("R/unc_mle_marked.R")
+
+N <- 100
 par_true <- c(b1 = 1.01, b2 = 3.70, mu = 1.0)
+
+# Probability limits of the sufficient statistics per unit time.
+k <- 1:N
+pf <- pf_decomp_Qplus(build_Q_plus_complete(par_true, N))
+pi_q <- compute_pi(pf$v, pf$h)
+tilt <- compute_R_pm(pf$h)
+tilt$R_plus[N] <- 0  # No births from state N.
+
+U <- pi_q * par_true["b1"] * phi1_complete(k, N) * tilt$R_plus
+V <- pi_q * par_true["b2"] * phi2_complete(k, N) * tilt$R_plus
+D <- pi_q * mu_complete(k, par_true["mu"]) * tilt$R_minus
+
+stats_inf <- list(T_k = pi_q, B_k = U + V, U_k = U, V_k = V, D_k = D)
+
+# Evaluate the two unconditional MLEs at these limiting statistics.
+plim_unmarked <- fit_unc_mle_complete(
+  stats_inf, N, init = par_true,
+  control = list(reltol = 1e-15, ndeps = c(1e-5, 1e-5))
+)$par_hat
+plim_marked <- fit_unc_mle_marked_complete(stats_inf, N)$par_hat
+
+print(rbind(unmarked = plim_unmarked, marked = plim_marked))
 
 df_unmarked <- read.csv("data/comparison_estimators_1000.csv")
 df_marked   <- read.csv("data/comparison_estimators_marked_1000.csv")
@@ -44,9 +65,9 @@ truth_cex <- 2.0
 mean_cex  <- 2.4
 
 
-compute_limits <- function(df, truth, pad_frac = 0.06) {
-  x_rng <- range(c(truth["b1"], df$b1_unc), finite = TRUE)
-  y_rng <- range(c(truth["b2"], df$b2_unc), finite = TRUE)
+compute_limits <- function(df, truth, plim, pad_frac = 0.06) {
+  x_rng <- range(c(truth["b1"], plim["b1"], df$b1_unc), finite = TRUE)
+  y_rng <- range(c(truth["b2"], plim["b2"], df$b2_unc), finite = TRUE)
 
   x_pad <- pad_frac * diff(x_rng)
   y_pad <- pad_frac * diff(y_rng)
@@ -61,7 +82,7 @@ compute_limits <- function(df, truth, pad_frac = 0.06) {
 }
 
 
-plot_unconditional_cloud <- function(df, outfile, xlim, ylim) {
+plot_unconditional_cloud <- function(df, outfile, xlim, ylim, plim) {
   mean_est <- c(
     b1 = mean(df$b1_unc, na.rm = TRUE),
     b2 = mean(df$b2_unc, na.rm = TRUE)
@@ -123,23 +144,35 @@ plot_unconditional_cloud <- function(df, outfile, xlim, ylim) {
     col = col_mean
   )
 
+  points(
+    plim["b1"],
+    plim["b2"],
+    pch = 23,
+    bg = "black",
+    col = "white",
+    cex = 1.05,
+    lwd = 1.1
+  )
+
   dev.off()
 }
 
 
-lims_unmarked <- compute_limits(df_unmarked, par_true)
-lims_marked   <- compute_limits(df_marked, par_true)
+lims_unmarked <- compute_limits(df_unmarked, par_true, plim_unmarked)
+lims_marked   <- compute_limits(df_marked, par_true, plim_marked)
 
 plot_unconditional_cloud(
   df_unmarked,
   outfile = "figures/unconditional_mle_1000.pdf",
   xlim = lims_unmarked$xlim,
-  ylim = lims_unmarked$ylim
+  ylim = lims_unmarked$ylim,
+  plim = plim_unmarked
 )
 
 plot_unconditional_cloud(
   df_marked,
   outfile = "figures/unconditional_mle_marked_1000.pdf",
   xlim = lims_marked$xlim,
-  ylim = lims_marked$ylim
+  ylim = lims_marked$ylim,
+  plim = plim_marked
 )

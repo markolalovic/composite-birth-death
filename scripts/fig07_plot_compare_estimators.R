@@ -150,7 +150,7 @@ plot_means_panel <- function(
   if (legend_on) {
     legend(
       legend_pos,
-      legend = c("Naive MLE", "Q-process MLE"),
+      legend = c("Unconditional MLE", "Q-process MLE"),
       col = c(col_unc, col_mle),
       pch = c(pch_unc, pch_mle),
       lty = 1,
