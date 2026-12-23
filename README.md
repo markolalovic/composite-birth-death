@@ -45,8 +45,8 @@ The shell script reuses existing files in `data/simulated/`, generates Figures 3
 
 The last two commands generate the LaTeX tables from this summary.
 
-- `tables/table1.tex` — estimated Type I error probabilities and power, with Monte Carlo standard errors.
-- `tables/table2.tex` — empirical survival probabilities and the total numbers of simulated trajectories.
+- `tables/table1.tex`: estimated Type I error probabilities and power, with Monte Carlo standard errors.
+- `tables/table2.tex`: empirical survival probabilities and the total numbers of simulated trajectories.
 
 
 ## Citation
