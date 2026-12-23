@@ -31,28 +31,22 @@ Beyond epidemic processes, similar issues of latent event types and survival con
 
 Run the following commands from the repository root.
 
-### Reproduce Figures 3–7 and Table 1
+### Reproduce Figures 3–7 and Tables 1 and 2
 
 The analysis requires R and the `dplyr` package. The parallel scripts use `mclapply` on macOS or Linux.
 
 ```bash
 ./reproduce_figures.sh
+Rscript scripts/table1.R
+Rscript scripts/table2.R
 ```
 
-The script reuses existing files in `data/simulated/` and recomputes the estimates and Wald tests. It saves Figures 3–7 in `figures/` and writes the empirical size and power for Table 1 to `data/wald_summary.csv`.
+The shell script reuses existing files in `data/simulated/`, generates Figures 3–7 in `figures/` and writes the Wald test results for 20 parameter pairs to `data/wald_summary_T1000_M1000.csv`.
 
-### Update the documentation
+The last two commands generate the LaTeX tables from this summary.
 
-After editing `docs-src/`, run `./build_site.sh` to render the site into `docs/` with Quarto. Commit both directories together.
-
-```bash
-./build_site.sh
-git add docs-src/ docs/
-git commit -m "Update documentation"
-git push
-```
-
-
+- `tables/table1.tex` — estimated Type I error probabilities and power, with Monte Carlo standard errors.
+- `tables/table2.tex` — empirical survival probabilities and the total numbers of simulated trajectories.
 
 
 ## Citation

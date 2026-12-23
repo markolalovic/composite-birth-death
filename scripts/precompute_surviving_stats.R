@@ -21,6 +21,7 @@
 #
 # The baseline seed rule is seed = 1000 * T + m, matching the estimator
 # scripts used for Figures 4 to 7.
+# 
 
 library(parallel)
 
@@ -34,9 +35,17 @@ I0 <- 10
 # Baseline parameters for Figures 4 to 7
 theta_baseline <- c(b1 = 1.01, b2 = 3.70, mu = 1.0)
 
-# Parameters for the one-sided Wald test
-b1 <- 1.45
-b2_grid <- c(0, 0.2, 0.4, 0.6)
+# Parameter grid for the one-sided Wald test
+test_grid <- expand.grid(
+  b2 = c(0, 0.2, 0.4, 0.6, 0.8),
+  b1 = c(1.45, 1.55, 2.00, 2.875)
+)
+
+# Dataset names
+test_grid$tag <- with(test_grid, sprintf("test_b1_%g_b2_%.2f", b1, b2))
+
+# Retain the original null dataset
+test_grid$tag[test_grid$b1 == 2.875 & test_grid$b2 == 0] <- "null"
 
 
 ncores <- detectCores()
@@ -114,20 +123,22 @@ for (T_max in seq(100, 1000, by = 100)) {
   )
 }
 
-# Empirical size and power of the one-sided Wald test
+# Type I error probability and power of the one-sided Wald test
 T_max <- 1000L
-M <- 1000L
+M <- 1000L # TODO: change to 1000L for final results
+# M <- 100L
 
-for (j in seq_along(b2_grid)) {
-  b2 <- b2_grid[j]
+for (j in seq_len(nrow(test_grid))) {
+  b1 <- test_grid$b1[j]
+  b2 <- test_grid$b2[j]
 
   simulate_stats_set(
     theta = c(b1 = b1, b2 = b2, mu = 1),
     T_max = T_max,
     M = M,
     outfile = sprintf(
-      "data/simulated/stats_test_b1_%.2f_b2_%.2f_T%d_M%d.rds",
-      b1, b2, T_max, M
+      "data/simulated/stats_%s_T%d_M%d.rds",
+      test_grid$tag[j], T_max, M
     ),
     seed_fun = function(T, m) 1000000L * (j + 1L) + m
   )

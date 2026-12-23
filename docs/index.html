@@ -226,7 +226,7 @@ window.Quarto = {
 <div class="meta">
 <p>The repository is available at <a href="https://github.com/markolalovic/composite-birth-death">github.com/markolalovic/composite-birth-death</a>.</p>
 </div>
-<p>See <a href="./workflow/reproducibility.html">Reproducibility</a> for the scripts that generate Figures 3–7 and the results in Table 1.</p>
+<p>See <a href="./workflow/reproducibility.html">Reproducibility</a> for the scripts that generate Figures 3–7 and Tables 1 and 2.</p>
 <section id="overview" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Overview</h1>
 <p>Consider a continuous-time birth–death process <span class="math inline">\((X_t)_{t\geq 0}\)</span> on <span class="math inline">\(\{0,1,\ldots,N\}\)</span> with absorbing state <span class="math inline">\(0\)</span>. At state <span class="math inline">\(k\)</span>, the birth and death rates are <span class="math display">\[
@@ -615,7 +615,11 @@ Z_{2,T}=\frac{\widetilde b_{2,T}}{\widehat{\mathrm{se}}(\widetilde b_{2,T})},
 \qquad
 p_{2,T}=1-\Phi(Z_{2,T}).
 \]</span> Here <span class="math inline">\(\Phi\)</span> is the standard normal distribution function. If <span class="math inline">\(\widehat{\mathcal I}_T\)</span> fails to be positive definite, the script sets <span class="math inline">\(Z_{2,T}=0\)</span> and <span class="math inline">\(p_{2,T}=1\)</span>. The test rejects when <span class="math inline">\(p_{2,T}&lt;\alpha\)</span>, with <span class="math inline">\(\alpha=0.05\)</span> in the simulations.</p>
-<p>The script writes the results for <a href="./workflow/reproducibility.html#table-1-size-and-power">Table 1</a> to <code>data/wald_summary.csv</code>. For each parameter setting, it reports the rejection frequency <span class="math inline">\(\widehat r\)</span> among <span class="math inline">\(M\)</span> surviving trajectories (<code>rate</code>) and its Monte Carlo standard error <span class="math inline">\(\sqrt{\widehat r(1-\widehat r)/M}\)</span> (<code>mcse</code>). The column <code>measure</code> identifies empirical size at the specified null point (<span class="math inline">\(b_2=0\)</span>) or power at the specified alternative (<span class="math inline">\(b_2&gt;0\)</span>).</p>
+<p>The script writes one row per parameter pair to <code>data/wald_summary_T1000_M1000.csv</code>. The <a href="./workflow/reproducibility.html#wald-tables">two tables</a> summarise the same 20 pairs.</p>
+<ul>
+<li><strong>Table 1</strong> reports the rejection frequency <span class="math inline">\(\widehat r\)</span> among the <span class="math inline">\(M\)</span> surviving trajectories (<code>rate</code>). It estimates the Type I error probability when <span class="math inline">\(b_2=0\)</span> and power when <span class="math inline">\(b_2&gt;0\)</span>. The Monte Carlo standard error (<code>mcse</code>) is <span class="math inline">\(\sqrt{\widehat r(1-\widehat r)/M}\)</span>.</li>
+<li><strong>Table 2</strong> reports the empirical survival probability <span class="math inline">\(M/L\)</span> (<code>survival_hat</code>), where <span class="math inline">\(L\)</span> is the total number of trajectories simulated to obtain <span class="math inline">\(M\)</span> survivors.</li>
+</ul>
 
 
 </section>

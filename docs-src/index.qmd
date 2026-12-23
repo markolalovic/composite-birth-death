@@ -11,7 +11,7 @@ This page documents the R functions for simulating a simplicial SIS process, est
 The repository is available at [github.com/markolalovic/composite-birth-death](https://github.com/markolalovic/composite-birth-death).
 :::
 
-See [Reproducibility](workflow/reproducibility.qmd) for the scripts that generate Figures 3–7 and the results in Table 1.
+See [Reproducibility](workflow/reproducibility.qmd) for the scripts that generate Figures 3–7 and Tables 1 and 2.
 
 # Overview
 
@@ -401,4 +401,7 @@ p_{2,T}=1-\Phi(Z_{2,T}).
 $$
 Here $\Phi$ is the standard normal distribution function. If $\widehat{\mathcal I}_T$ fails to be positive definite, the script sets $Z_{2,T}=0$ and $p_{2,T}=1$. The test rejects when $p_{2,T}<\alpha$, with $\alpha=0.05$ in the simulations.
 
-The script writes the results for [Table 1](workflow/reproducibility.qmd#table-1-size-and-power) to `data/wald_summary.csv`. For each parameter setting, it reports the rejection frequency $\widehat r$ among $M$ surviving trajectories (`rate`) and its Monte Carlo standard error $\sqrt{\widehat r(1-\widehat r)/M}$ (`mcse`). The column `measure` identifies empirical size at the specified null point ($b_2=0$) or power at the specified alternative ($b_2>0$).
+The script writes one row per parameter pair to `data/wald_summary_T1000_M1000.csv`. The [two tables](workflow/reproducibility.qmd#wald-tables) summarise the same 20 pairs.
+
+- **Table 1** reports the rejection frequency $\widehat r$ among the $M$ surviving trajectories (`rate`). It estimates the Type I error probability when $b_2=0$ and power when $b_2>0$. The Monte Carlo standard error (`mcse`) is $\sqrt{\widehat r(1-\widehat r)/M}$.
+- **Table 2** reports the empirical survival probability $M/L$ (`survival_hat`), where $L$ is the total number of trajectories simulated to obtain $M$ survivors.

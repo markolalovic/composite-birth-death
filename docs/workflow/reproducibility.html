@@ -187,7 +187,7 @@ window.Quarto = {
   <li><a href="#figure-4-unconditional-mles" id="toc-figure-4-unconditional-mles" class="nav-link" data-scroll-target="#figure-4-unconditional-mles">Figure 4: unconditional MLEs</a></li>
   <li><a href="#figures-5-and-6-conditional-mles" id="toc-figures-5-and-6-conditional-mles" class="nav-link" data-scroll-target="#figures-5-and-6-conditional-mles">Figures 5 and 6: <span class="math inline">\(Q\)</span>-process MLEs</a></li>
   <li><a href="#figure-7-estimator-comparison" id="toc-figure-7-estimator-comparison" class="nav-link" data-scroll-target="#figure-7-estimator-comparison">Figure 7: estimator comparison</a></li>
-  <li><a href="#table-1-size-and-power" id="toc-table-1-size-and-power" class="nav-link" data-scroll-target="#table-1-size-and-power">Table 1: empirical size and power of the one-sided Wald test</a></li>
+  <li><a href="#wald-tables" id="toc-wald-tables" class="nav-link" data-scroll-target="#wald-tables">Tables 1 and 2. Wald test and survival probabilities</a></li>
   </ul>
 </nav>
 </nav>
@@ -226,17 +226,19 @@ window.Quarto = {
 <p>R version 4.5.2 was used. The only non-base package required is <code>dplyr</code> (version 1.2.1 was used):</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The scripts also use the base package <code>parallel</code>. Plotting uses base R graphics only.</p>
-<p>The workflow for Figures 3–7 and Table 1 has three steps.</p>
+<p>The workflow for Figures 3–7 and Tables 1 and 2 has three steps.</p>
 <ol type="1">
-<li>simulate surviving trajectories and save sufficient statistics in <code>data/simulated/</code></li>
-<li>save the estimates and Wald test results in <code>data/</code>, including <code>data/wald_summary.csv</code> for Table 1</li>
-<li>save Figures 3–7 as PDF files in <code>figures/</code></li>
+<li>Simulate trajectories and save sufficient statistics for the surviving paths in <code>data/simulated/</code>.</li>
+<li>Save the estimates and Wald test results in <code>data/</code>.</li>
+<li>Generate the figures in <code>figures/</code> and the LaTeX tables in <code>tables/</code>.</li>
 </ol>
-<p>Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at <span class="math inline">\(b_1=1.45\)</span> for the <a href="#table-1-size-and-power">size and power study in Table 1</a>. Skip this step if the required files are already in <code>data/simulated/</code>.</p>
+<p>Run the following command from the repository root to generate any missing datasets for Figures 4–7 and the <a href="#wald-tables">20 parameter pairs in Tables 1 and 2</a>. The script skips existing files.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/precompute_surviving_stats.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>To redraw Figures 4 and 7 from existing CSV files, run only the plotting scripts. To recompute the estimates, run <code>scripts/compare_estimators_parallel.R</code> once for Figures 4(a), 5 and 7. It reads all ten baseline files for <span class="math inline">\(T=100,200,\ldots,1000\)</span>. Figure 4(b) also requires <code>scripts/test_unc_mle_marked.R</code>.</p>
-<p>To run the full workflow, including simulation, estimation, testing and plotting, use the shell script.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./reproduce_figures.sh</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To reproduce all figures and tables, run</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./reproduce_figures.sh</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/table1.R</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/table2.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="figure-3-surviving-trajectory" class="level1">
 <h1>Figure 3: surviving trajectory</h1>
@@ -342,72 +344,22 @@ data/comparison_estimators_1000.csv</code></pre>
 <pre class="text"><code>figures/comparison_estimator_means_a.pdf
 figures/comparison_estimator_means_b.pdf</code></pre>
 </section>
-<section id="table-1-size-and-power" class="level1">
-<h1>Table 1: empirical size and power of the one-sided Wald test</h1>
-<p>The <a href="../index.html#one-sided-wald-test">one-sided Wald test</a> rejects <span class="math inline">\(H_0:b_2=0\)</span> in favour of <span class="math inline">\(H_1:b_2&gt;0\)</span> when <span class="math inline">\(p_{2,T}&lt;0.05\)</span>. Each setting uses <span class="math inline">\(M=1000\)</span> independent trajectories of the original SIS process with <span class="math inline">\(N=100\)</span>, <span class="math inline">\(X_0=10\)</span> and <span class="math inline">\(\mu=1\)</span>, conditioned on survival up to <span class="math inline">\(T=1000\)</span>.</p>
-<p>The test script reuses the original null dataset at <span class="math inline">\(b_1=2.875\)</span> supplied with the repository. The other four datasets come from <code>scripts/precompute_surviving_stats.R</code>.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: right;"><span class="math inline">\(b_1\)</span></th>
-<th style="text-align: right;"><span class="math inline">\(b_2\)</span></th>
-<th>Estimate</th>
-<th>Required file in <code>data/simulated/</code></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">2.875</td>
-<td style="text-align: right;">0</td>
-<td>Size</td>
-<td><code>stats_null_T1000_M1000.rds</code></td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">1.45</td>
-<td style="text-align: right;">0</td>
-<td>Size</td>
-<td><code>stats_test_b1_1.45_b2_0.00_T1000_M1000.rds</code></td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">1.45</td>
-<td style="text-align: right;">0.2</td>
-<td>Power</td>
-<td><code>stats_test_b1_1.45_b2_0.20_T1000_M1000.rds</code></td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">1.45</td>
-<td style="text-align: right;">0.4</td>
-<td>Power</td>
-<td><code>stats_test_b1_1.45_b2_0.40_T1000_M1000.rds</code></td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">1.45</td>
-<td style="text-align: right;">0.6</td>
-<td>Power</td>
-<td><code>stats_test_b1_1.45_b2_0.60_T1000_M1000.rds</code></td>
-</tr>
-</tbody>
-</table>
-<p>Run the test for all five settings with a single command.</p>
+<section id="wald-tables" class="level1">
+<h1>Tables 1 and 2. Wald test and survival probabilities</h1>
+<p>The <a href="../index.html#one-sided-wald-test">one-sided Wald test</a> rejects <span class="math inline">\(H_0:b_2=0\)</span> in favour of <span class="math inline">\(H_1:b_2&gt;0\)</span> when <span class="math inline">\(p_{2,T}&lt;0.05\)</span>. We use all 20 pairs of true parameter values <span class="math display">\[
+b_1\in\{1.45,1.55,2,2.875\},\qquad
+b_2\in\{0,0.2,0.4,0.6,0.8\}.
+\]</span> For each pair we simulate the original SIS process with <span class="math inline">\(N=100\)</span>, <span class="math inline">\(X_0=10\)</span> and <span class="math inline">\(\mu=1\)</span> until <span class="math inline">\(M=1000\)</span> trajectories survive to <span class="math inline">\(T=1000\)</span>.</p>
+<p>To recompute the tests from the saved sufficient statistics, run</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/boundary_test_MLE_parallel.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For each trajectory, the script fits the unmarked <span class="math inline">\(Q\)</span>-process model and evaluates the Fisher information per unit time at the MLE. It records the estimates, the plug-in standard error <code>se_b2</code>, the Wald statistic <code>Z_b2</code>, the one-sided <span class="math inline">\(p\)</span>-value <code>p_b2</code> and the rejection indicator <code>reject</code> in the corresponding file.</p>
-<pre class="text"><code>data/boundary_test_MLE.csv
-data/test_b1_1.45_b2_0.00.csv
-data/test_b1_1.45_b2_0.20.csv
-data/test_b1_1.45_b2_0.40.csv
-data/test_b1_1.45_b2_0.60.csv</code></pre>
-<p>The script writes one row per setting to <code>data/wald_summary.csv</code>. To display the results in the order and at the precision used in Table 1, run the following in R.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/wald_summary.csv"</span>)</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(tab, <span class="fu">data.frame</span>(</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">b1 =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, b1),</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">b2 =</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, b2),</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Survival =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, survival_hat),</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Rejections =</span> rejections,</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Rejection rate</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, rate),</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">MCSE =</span> <span class="fu">sprintf</span>(<span class="st">"%.4f"</span>, mcse),</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The survival fraction (<code>survival_hat</code>) is the number of retained trajectories divided by the total number simulated. The rejection rate <span class="math inline">\(\widehat r\)</span> (<code>rate</code>) is the number of rejections divided by <span class="math inline">\(M\)</span>. It estimates size at the two null points and power at the three alternatives. Its Monte Carlo standard error (<code>mcse</code>) is <span class="math inline">\(\sqrt{\widehat r(1-\widehat r)/M}\)</span>.</p>
+<p>The script fits the unmarked <span class="math inline">\(Q\)</span>-process model to each surviving trajectory and evaluates the Fisher information at the MLE. It writes one file per pair (<code>data/wald_b1_*_b2_*_T1000_M1000.csv</code>) and a common summary (<code>data/wald_summary_T1000_M1000.csv</code>).</p>
+<p>To regenerate both tables from the summary alone, run</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/table1.R</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/table2.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>Table 1</strong> (<code>tables/table1.tex</code>) gives the estimated Type I error probability in the first numerical column (<span class="math inline">\(b_2=0\)</span>) and estimated power in the remaining four columns (<span class="math inline">\(b_2&gt;0\)</span>). Parentheses give Monte Carlo standard errors.</li>
+<li><strong>Table 2</strong> (<code>tables/table2.tex</code>) gives the empirical survival probability <span class="math inline">\(M/L\)</span> for each pair. Parentheses give the total number <span class="math inline">\(L\)</span> of trajectories simulated.</li>
+</ul>
 
 
 </section>

@@ -1,0 +1,21 @@
+% table2.tex
+\begin{table}[tbp]
+\centering
+\caption{Empirical survival probabilities $M/L$ for the parameter values
+in Table~\ref{tab:wald}. For each pair, $L$ (in parentheses) is the
+total number of trajectories simulated until $M=1000$ survived to $T=1000$.}
+\label{tab:survival}
+\smallskip
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\bTwoCol}[1]{\makebox[0.14\linewidth]{$b_2=#1$}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+  \hline
+   & \bTwoCol{0} & \bTwoCol{0.2} & \bTwoCol{0.4} & \bTwoCol{0.6} & \bTwoCol{0.8} \\
+  \hline
+  $b_1=1.450$ & $0.353\,(2834)$ & $0.435\,(2301)$ & $0.550\,(1819)$ & $0.618\,(1617)$ & $0.693\,(1444)$ \\
+  $b_1=1.550$ & $0.833\,(1201)$ & $0.873\,(1146)$ & $0.888\,(1126)$ & $0.926\,(1080)$ & $0.952\,(1050)$ \\
+  $b_1=2.000$ & $0.999\,(1001)$ & $0.996\,(1004)$ & $0.997\,(1003)$ & $1.000\,(1000)$ & $0.996\,(1004)$ \\
+  $b_1=2.875$ & $1.000\,(1000)$ & $1.000\,(1000)$ & $1.000\,(1000)$ & $1.000\,(1000)$ & $0.999\,(1001)$ \\
+  \hline
+\end{tabular*}
+\end{table}

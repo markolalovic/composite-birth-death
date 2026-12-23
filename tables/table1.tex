@@ -1,0 +1,30 @@
+% table1.tex
+\begin{table}[tbp]
+\centering
+\caption{One-sided Wald test for triadic transmission at nominal level
+$0.05$. The first numerical column ($b_2=0$) gives the estimated
+Type~I error probability. The remaining columns ($b_2>0$) give the
+estimated power.}
+\label{tab:wald}
+\smallskip
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\bTwoCol}[1]{\makebox[0.14\linewidth]{$b_2=#1$}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+  \hline
+   & \bTwoCol{0} & \bTwoCol{0.2} & \bTwoCol{0.4} & \bTwoCol{0.6} & \bTwoCol{0.8} \\
+  \hline
+  $b_1=1.450$ & $0.039\,(0.006)$ & $0.223\,(0.013)$ & $0.559\,(0.016)$ & $0.873\,(0.011)$ & $0.981\,(0.004)$ \\
+  $b_1=1.550$ & $0.033\,(0.006)$ & $0.231\,(0.013)$ & $0.538\,(0.016)$ & $0.881\,(0.010)$ & $0.970\,(0.005)$ \\
+  $b_1=2.000$ & $0.042\,(0.006)$ & $0.177\,(0.012)$ & $0.420\,(0.016)$ & $0.695\,(0.015)$ & $0.883\,(0.010)$ \\
+  $b_1=2.875$ & $0.028\,(0.005)$ & $0.121\,(0.010)$ & $0.251\,(0.014)$ & $0.407\,(0.016)$ & $0.602\,(0.015)$ \\
+  \hline
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\small\raggedright
+For each pair of true values $b_1=N\beta_1$ and $b_2=N^2\beta_2$,
+we used $M=1000$ independent unmarked trajectories of the simplicial SIS
+model conditioned on survival to $T=1000$ ($N=100$, $X_0=10$, $\mu=1$).
+Monte Carlo standard errors are in parentheses.
+\end{minipage}
+\end{table}

@@ -21,13 +21,13 @@ install.packages("dplyr")
 
 The scripts also use the base package `parallel`. Plotting uses base R graphics only.
 
-The workflow for Figures 3–7 and Table 1 has three steps.
+The workflow for Figures 3–7 and Tables 1 and 2 has three steps.
 
-1. simulate surviving trajectories and save sufficient statistics in `data/simulated/`
-2. save the estimates and Wald test results in `data/`, including `data/wald_summary.csv` for Table 1
-3. save Figures 3–7 as PDF files in `figures/`
+1. Simulate trajectories and save sufficient statistics for the surviving paths in `data/simulated/`.
+2. Save the estimates and Wald test results in `data/`.
+3. Generate the figures in `figures/` and the LaTeX tables in `tables/`.
 
-Run the following command from the repository root to generate the baseline data for Figures 4–7 and the four datasets at $b_1=1.45$ for the [size and power study in Table 1](#table-1-size-and-power). Skip this step if the required files are already in `data/simulated/`.
+Run the following command from the repository root to generate any missing datasets for Figures 4–7 and the [20 parameter pairs in Tables 1 and 2](#wald-tables). The script skips existing files.
 
 ```bash
 Rscript scripts/precompute_surviving_stats.R
@@ -35,10 +35,12 @@ Rscript scripts/precompute_surviving_stats.R
 
 To redraw Figures 4 and 7 from existing CSV files, run only the plotting scripts. To recompute the estimates, run `scripts/compare_estimators_parallel.R` once for Figures 4(a), 5 and 7. It reads all ten baseline files for $T=100,200,\ldots,1000$. Figure 4(b) also requires `scripts/test_unc_mle_marked.R`.
 
-To run the full workflow, including simulation, estimation, testing and plotting, use the shell script.
+To reproduce all figures and tables, run
 
 ```bash
 ./reproduce_figures.sh
+Rscript scripts/table1.R
+Rscript scripts/table2.R
 ```
 
 
@@ -186,49 +188,29 @@ figures/comparison_estimator_means_b.pdf
 ```
 
 
-# Table 1: empirical size and power of the one-sided Wald test {#table-1-size-and-power}
+# Tables 1 and 2. Wald test and survival probabilities {#wald-tables}
 
-The [one-sided Wald test](../index.qmd#one-sided-wald-test) rejects $H_0:b_2=0$ in favour of $H_1:b_2>0$ when $p_{2,T}<0.05$. Each setting uses $M=1000$ independent trajectories of the original SIS process with $N=100$, $X_0=10$ and $\mu=1$, conditioned on survival up to $T=1000$.
+The [one-sided Wald test](../index.qmd#one-sided-wald-test) rejects $H_0:b_2=0$ in favour of $H_1:b_2>0$ when $p_{2,T}<0.05$. We use all 20 pairs of true parameter values
+$$
+b_1\in\{1.45,1.55,2,2.875\},\qquad
+b_2\in\{0,0.2,0.4,0.6,0.8\}.
+$$
+For each pair we simulate the original SIS process with $N=100$, $X_0=10$ and $\mu=1$ until $M=1000$ trajectories survive to $T=1000$.
 
-The test script reuses the original null dataset at $b_1=2.875$ supplied with the repository. The other four datasets come from `scripts/precompute_surviving_stats.R`.
-
-| $b_1$ | $b_2$ | Estimate | Required file in `data/simulated/` |
-| ---: | ---: | --- | --- |
-| 2.875 | 0 | Size | `stats_null_T1000_M1000.rds` |
-| 1.45 | 0 | Size | `stats_test_b1_1.45_b2_0.00_T1000_M1000.rds` |
-| 1.45 | 0.2 | Power | `stats_test_b1_1.45_b2_0.20_T1000_M1000.rds` |
-| 1.45 | 0.4 | Power | `stats_test_b1_1.45_b2_0.40_T1000_M1000.rds` |
-| 1.45 | 0.6 | Power | `stats_test_b1_1.45_b2_0.60_T1000_M1000.rds` |
-
-Run the test for all five settings with a single command.
+To recompute the tests from the saved sufficient statistics, run
 
 ```bash
 Rscript scripts/boundary_test_MLE_parallel.R
 ```
 
-For each trajectory, the script fits the unmarked $Q$-process model and evaluates the Fisher information per unit time at the MLE. It records the estimates, the plug-in standard error `se_b2`, the Wald statistic `Z_b2`, the one-sided $p$-value `p_b2` and the rejection indicator `reject` in the corresponding file.
+The script fits the unmarked $Q$-process model to each surviving trajectory and evaluates the Fisher information at the MLE. It writes one file per pair (`data/wald_b1_*_b2_*_T1000_M1000.csv`) and a common summary (`data/wald_summary_T1000_M1000.csv`).
 
-```text
-data/boundary_test_MLE.csv
-data/test_b1_1.45_b2_0.00.csv
-data/test_b1_1.45_b2_0.20.csv
-data/test_b1_1.45_b2_0.40.csv
-data/test_b1_1.45_b2_0.60.csv
+To regenerate both tables from the summary alone, run
+
+```bash
+Rscript scripts/table1.R
+Rscript scripts/table2.R
 ```
 
-The script writes one row per setting to `data/wald_summary.csv`. To display the results in the order and at the precision used in Table 1, run the following in R.
-
-```r
-tab <- read.csv("data/wald_summary.csv")
-with(tab, data.frame(
-  b1 = sprintf("%.3f", b1),
-  b2 = sprintf("%.1f", b2),
-  Survival = sprintf("%.3f", survival_hat),
-  Rejections = rejections,
-  `Rejection rate` = sprintf("%.3f", rate),
-  MCSE = sprintf("%.4f", mcse),
-  check.names = FALSE
-))
-```
-
-The survival fraction (`survival_hat`) is the number of retained trajectories divided by the total number simulated. The rejection rate $\widehat r$ (`rate`) is the number of rejections divided by $M$. It estimates size at the two null points and power at the three alternatives. Its Monte Carlo standard error (`mcse`) is $\sqrt{\widehat r(1-\widehat r)/M}$.
+- **Table 1** (`tables/table1.tex`) gives the estimated Type I error probability in the first numerical column ($b_2=0$) and estimated power in the remaining four columns ($b_2>0$). Parentheses give Monte Carlo standard errors.
+- **Table 2** (`tables/table2.tex`) gives the empirical survival probability $M/L$ for each pair. Parentheses give the total number $L$ of trajectories simulated.
